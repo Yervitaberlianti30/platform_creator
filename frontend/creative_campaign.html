@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Campaign - Tim Creative</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/creative_campaign.css">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="logo-box">
+                <i class="fa-solid fa-shapes"></i>
+            </div>
+            <div class="brand-text">
+                <strong>Creator</strong>
+                <span>Platform</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="/creative/dashboard" class="menu-item">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="/creative/campaign" class="menu-item active">
+                <i class="fa-solid fa-video"></i>
+                <span>Campaign</span>
+            </a>
+
+            <a href="/creative/submissions" class="menu-item">
+                <i class="fa-solid fa-file-signature"></i>
+                <span>Submissions</span>
+            </a>
+
+            <a href="/creative/performa" class="menu-item">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Performa</span>
+            </a>
+
+            <a href="/creative/rekap" class="menu-item">
+                <i class="fa-solid fa-calculator"></i>
+                <span>Rekap</span>
+            </a>
+        </nav>
+
+        <a href="/logout" class="logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="topbar">
+            <div></div>
+            <div class="profile">
+                <i class="fa-regular fa-user"></i>
+                <span>{{ if .userNama }}{{ .userNama }}{{ else }}Tim Creative{{ end }}</span>
+            </div>
+        </header>
+
+        <section class="campaign-content">
+
+            <div class="campaign-header">
+                <div class="campaign-heading">
+                    <h1>Campaign</h1>
+                    <p>
+                        Kelola campaign promosi buku dan creator.
+                    </p>
+                </div>
+
+                <a href="/creative/campaign/create"
+                   class="campaign-create-btn">
+                    <i class="fa-solid fa-plus"></i>
+                    Buat Campaign
+                </a>
+            </div>
+            <div class="campaign-container">
+
+
+                <div class="campaign-tabs">
+
+                    <button
+                        type="button"
+                        class="campaign-tab active"
+                        onclick="filterCampaign('semua', this)">
+                        Semua
+                    </button>
+
+                    <button
+                        type="button"
+                        class="campaign-tab"
+                        onclick="filterCampaign('aktif', this)">
+                        Aktif
+                    </button>
+
+                    <button
+                        type="button"
+                        class="campaign-tab"
+                        onclick="filterCampaign('selesai', this)">
+                        Selesai
+                    </button>
+
+                </div>
+
+                <div class="campaign-table">
+
+                    <div class="campaign-table-head">
+
+                        <div>Campaign</div>
+
+                        <div>Buku</div>
+
+                        <div>Periode</div>
+
+                        <div>Creator</div>
+
+                        <div>Submissions</div>
+
+                        <div>Status</div>
+
+                        <div class="action-head">
+                            ⋮
+                        </div>
+
+                    </div>
+
+                    {{ range .campaigns }}
+                    <div class="campaign-table-row" data-status="{{ .Status }}">
+                        <div>
+                            <strong class="campaign-title">{{ .NamaCampaign }}</strong>
+                        </div>
+                        <div>
+                            {{ if eq .IDBuku 1 }}
+                                Persiapan UKOM Profesi Ners Jilid 1
+                            {{ else if eq .IDBuku 2 }}
+                                Persiapan UKOM Profesi Ners Jilid 2
+                            {{ else }}
+                                Buku #{{ .IDBuku }}
+                            {{ end }}
+                        </div>
+                        <div>
+                            {{ .PeriodeMulai.Format "02 Jan 2006" }} - {{ .PeriodeSelesai.Format "02 Jan 2006" }}
+                        </div>
+                        <div>{{ if index $.creatorCounts .ID }}{{ index $.creatorCounts .ID }}{{ else }}0{{ end }}</div>
+                        <div>{{ if index $.submissionCounts .ID }}{{ index $.submissionCounts .ID }}{{ else }}0{{ end }}</div>
+                        <div>
+                            <select class="status-select {{ .Status }}" data-id="{{ .ID }}" onchange="ubahStatus(this)">
+                                <option value="aktif" {{ if eq .Status "aktif" }}selected{{ end }}>Aktif</option>
+                                <option value="selesai" {{ if eq .Status "selesai" }}selected{{ end }}>Selesai</option>
+                                <option value="draft" {{ if eq .Status "draft" }}selected{{ end }}>Draft</option>
+                            </select>
+                        </div>
+                        <div class="campaign-action">
+                            <button type="button" class="action-menu-btn" onclick="toggleActionMenu(this)">
+                                <i class="fa-solid fa-ellipsis-vertical"></i>
+                            </button>
+                            <div class="action-dropdown">
+                                <a href="#" class="action-item">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                                </a>
+                                <button type="button" class="action-item delete" data-id="{{ .ID }}" onclick="hapusCampaign(this)">
+                                    <i class="fa-solid fa-trash"></i> Hapus
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {{ else }}
+                    <div style="padding: 24px;">
+                        <div class="empty-box">
+                            <i class="fa-solid fa-folder-open empty-icon"></i>
+                            <p>Belum ada campaign yang dibuat.</p>
+                        </div>
+                    </div>
+                    {{ end }}
+
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+<script>
+
+function toggleActionMenu(button) {
+
+    const menu = button.nextElementSibling;
+
+    document
+        .querySelectorAll(".action-dropdown")
+        .forEach(function(item) {
+
+            if (item !== menu) {
+
+                item.classList.remove("show");
+
+            }
+
+        });
+    menu.classList.toggle("show");
+
+}
+
+
+function hapusCampaign(button) {
+
+    const row = button.closest(".campaign-table-row");
+    const id = button.getAttribute("data-id");
+
+    const titleEl = row ? row.querySelector(".campaign-title") : null;
+    const namaCampaign = titleEl ? titleEl.textContent.trim() : "";
+
+    const yakin = confirm('Apakah kamu yakin ingin menghapus campaign "' + namaCampaign + '"?');
+
+    if (!yakin) {
+        return;
+    }
+
+    if (!id) {
+        row.remove();
+        return;
+    }
+
+    fetch('/creative/campaign/delete/' + id, {
+        method: 'POST'
+    }).then(function(response) {
+        if (response.ok) {
+            row.remove();
+        } else {
+            alert('Gagal menghapus campaign dari database.');
+        }
+    }).catch(function(err) {
+        console.error(err);
+        window.location.href = '/creative/campaign/delete/' + id;
+    });
+
+}
+
+document.addEventListener("click", function(event) {
+
+    if (!event.target.closest(".campaign-action")) {
+
+        document
+            .querySelectorAll(".action-dropdown")
+            .forEach(function(menu) {
+
+                menu.classList.remove("show");
+
+            });
+
+    }
+
+});
+
+function filterCampaign(status, button) {
+
+    const tabs =
+        document.querySelectorAll(".campaign-tab");
+
+    tabs.forEach(function(tab) {
+
+        tab.classList.remove("active");
+
+    });
+
+    button.classList.add("active");
+
+    const rows =
+        document.querySelectorAll(".campaign-table-row");
+
+
+    rows.forEach(function(row) {
+
+
+        const rowStatus =
+            row.getAttribute("data-status");
+
+        if (status === "semua") {
+
+            row.style.display = "grid";
+
+        }
+
+        else if (status === "aktif") {
+
+            if (rowStatus === "aktif") {
+
+                row.style.display = "grid";
+
+            } else {
+
+                row.style.display = "none";
+
+            }
+
+        }
+
+        else if (status === "selesai") {
+
+            if (rowStatus === "selesai") {
+
+                row.style.display = "grid";
+
+            } else {
+
+                row.style.display = "none";
+
+            }
+
+        }
+
+    });
+
+}
+
+function ubahStatus(select) {
+
+    const row = select.closest(".campaign-table-row");
+    const statusBaru = select.value;
+    const campaignId = select.getAttribute("data-id");
+
+    row.setAttribute("data-status", statusBaru);
+
+    select.className = "status-select " + statusBaru;
+
+    if (campaignId) {
+        fetch("/creative/campaign/status/" + campaignId, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: "status=" + encodeURIComponent(statusBaru)
+        }).then(function(res) {
+            if (!res.ok) {
+                console.error("Gagal update status campaign di database");
+            }
+        }).catch(function(err) {
+            console.error("Error update status:", err);
+        });
+    }
+
+    const activeTab = document.querySelector(".campaign-tab.active");
+    if (!activeTab) return;
+
+    const tabAktif = activeTab.textContent.trim().toLowerCase();
+
+    if (tabAktif === "aktif") {
+        if (statusBaru === "aktif") {
+            row.style.display = "grid";
+        } else {
+            row.style.display = "none";
+        }
+    } else if (tabAktif === "selesai") {
+        if (statusBaru === "selesai") {
+            row.style.display = "grid";
+        } else {
+            row.style.display = "none";
+        }
+    } else if (tabAktif === "semua") {
+        row.style.display = "grid";
+    }
+
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Detail Campaign - Creator Platform</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <link rel="stylesheet" href="/static/css/creator_campaign_detail.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+
+                <div class="logo-box">
+
+                    <i class="fa-solid fa-shapes"></i>
+
+                </div>
+
+                <div class="brand-text">
+
+                    <strong>Creator</strong>
+
+                    <span>Platform</span>
+
+                </div>
+
+            </div>
+
+
+            <nav class="sidebar-menu">
+
+                <a href="/creator/dashboard" class="menu-item">
+
+                    <i class="fa-solid fa-house"></i>
+
+                    <span>Dashboard</span>
+
+                </a>
+
+
+                <a href="/creator/campaign" class="menu-item active">
+
+                    <i class="fa-solid fa-person-chalkboard"></i>
+
+                    <span>Campaign</span>
+
+                </a>
+
+
+                <a href="/creator/konten" class="menu-item">
+
+                    <i class="fa-solid fa-file-lines"></i>
+
+                    <span>Konten Saya</span>
+
+                </a>
+
+
+                <a href="/creator/performa" class="menu-item">
+
+                    <i class="fa-solid fa-chart-column"></i>
+
+                    <span>Performa</span>
+
+                </a>
+
+            </nav>
+
+
+            <a href="/logout" class="logout">
+
+                <i class="fa-solid fa-right-from-bracket"></i>
+
+                <span>Logout</span>
+
+            </a>
+
+        </aside>
+
+
+        <main class="dashboard-main">
+
+            <header class="topbar">
+
+                <div></div>
+
+                <div class="profile">
+
+                    <i class="fa-regular fa-user"></i>
+
+                    <span>
+
+                        {{ if .userNama }}
+
+                        {{ .userNama }}
+
+                        {{ else }}
+
+                        Creator
+
+                        {{ end }}
+
+                    </span>
+
+                </div>
+
+            </header>
+
+           <section class="campaign-detail-content">
+
+
+                <a href="/creator/campaign" class="back-link">
+
+                    <i class="fa-solid fa-arrow-left"></i>
+
+                    Kembali
+
+                </a>
+
+
+
+                {{ if .campaign }}
+                <div class="campaign-detail-header">
+                    <div class="detail-image">
+                        <div class="detail-image-placeholder">
+                            <i class="fa-solid fa-book-open"></i>
+                        </div>
+                    </div>
+
+                    <div class="detail-main-info">
+                        <div class="detail-title-row">
+                            <h1>{{ .campaign.NamaCampaign }}</h1>
+                            <span class="detail-status">
+                                <i class="fa-solid fa-circle"></i>
+                                Aktif
+                            </span>
+                        </div>
+
+                        <div class="detail-information">
+                            <div class="detail-item">
+                                <span class="detail-label">Buku Terkait</span>
+                                <p>
+                                    <i class="fa-solid fa-book-open"></i>
+                                    {{ if eq .campaign.IDBuku 1 }}Persiapan UKOM Profesi Ners Jilid 1{{ else if eq
+                                    .campaign.IDBuku 2 }}Persiapan UKOM Profesi Ners Jilid 2{{ else }}Buku #{{
+                                    .campaign.IDBuku }}{{ end }}
+                                </p>
+                            </div>
+
+                            <div class="detail-item">
+                                <span class="detail-label">Periode Campaign</span>
+                                <p>
+                                    <i class="fa-regular fa-calendar-days"></i>
+                                    {{ .campaign.PeriodeMulai.Format "02 Jan 2006" }} - {{
+                                    .campaign.PeriodeSelesai.Format "02 Jan 2006" }}
+                                </p>
+                            </div>
+
+                            {{ if gt .campaign.Reward 0.0 }}
+                            <div class="detail-item">
+                                <span class="detail-label">Reward</span>
+                                <p style="color: #059669; font-weight: 700;">
+                                    <i class="fa-solid fa-wallet"></i>
+                                    Rp {{ printf "%.0f" .campaign.Reward }}
+                                </p>
+                            </div>
+                            {{ end }}
+                        </div>
+                    </div>
+                </div>
+
+                {{ if .campaign.Brief }}
+                <div class="detail-section">
+                    <div class="detail-section-heading">
+                        <i class="fa-solid fa-file-text"></i>
+                        <h2>Brief Campaign</h2>
+                    </div>
+                    <div class="detail-section-box">
+                        <p>{{ .campaign.Brief }}</p>
+                    </div>
+                </div>
+                {{ end }}
+
+                {{ if .campaign.Ketentuan }}
+                <div class="detail-section">
+                    <div class="detail-section-heading">
+                        <i class="fa-solid fa-list-ol"></i>
+                        <h2>Ketentuan Campaign</h2>
+                    </div>
+                    <div class="detail-section-box">
+                        <div id="rawKetentuan" style="display: none;">{{ .campaign.Ketentuan }}</div>
+                        <ol class="ketentuan-list" id="ketentuanList">
+                            <li>{{ .campaign.Ketentuan }}</li>
+                        </ol>
+                    </div>
+                </div>
+                {{ end }}
+
+                <div class="detail-action">
+                    {{ if .sudahIkut }}
+                    <form action="/creator/campaign/batal/{{ .campaign.ID }}" method="POST">
+                        <button type="submit" class="join-campaign-btn btn-batal-ikuti">
+                            <i class="fa-solid fa-xmark"></i>
+                            Batal Ikuti Campaign
+                        </button>
+                    </form>
+                    {{ else }}
+                    <form action="/creator/campaign/ikuti/{{ .campaign.ID }}" method="POST">
+                        <button type="submit" class="join-campaign-btn">
+                            <i class="fa-solid fa-plus"></i>
+                            Ikuti Campaign
+                        </button>
+                    </form>
+                    {{ end }}
+                </div>
+
+                {{ else }}
+                <div class="detail-empty">
+                    <i class="fa-regular fa-folder-open"></i>
+                    <h1>Detail Campaign</h1>
+                    <p>Belum ada campaign yang dapat ditampilkan.</p>
+                    <a href="/creator/campaign" class="back-campaign-btn">Lihat Campaign</a>
+                </div>
+                {{ end }}
+
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const rawEl = document.getElementById("rawKetentuan");
+            const listEl = document.getElementById("ketentuanList");
+            if (!rawEl || !listEl) return;
+
+            const rawText = rawEl.textContent ? rawEl.textContent.trim() : "";
+            if (!rawText) return;
+
+            let points = [];
+
+            if (rawText.includes("\n")) {
+                points = rawText.split(/\r?\n/);
+            } else {
+                const numberedSplit = rawText.split(/(?=\b\d+[\.\)]\s+)/);
+                if (numberedSplit.length > 1) {
+                    points = numberedSplit;
+                } else if (rawText.includes(";")) {
+                    points = rawText.split(";");
+                } else if (rawText.includes("•")) {
+                    points = rawText.split("•");
+                } else {
+                    points = rawText.split(/(?<=\.)\s+/);
+                }
+            }
+
+            const cleanedPoints = points
+                .map(p => p.replace(/^(?:\s*\d+[\.\)]\s*|\s*[-•*]\s*)+/, "").trim())
+                .filter(p => p.length > 0);
+
+            if (cleanedPoints.length > 0) {
+                listEl.innerHTML = cleanedPoints.map(point => `
+            <li>${escapeHtml(point)}</li>
+        `).join("");
+            }
+        });
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

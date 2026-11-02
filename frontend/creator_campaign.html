@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campaign Tersedia - Creator Platform</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/creator_campaign.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="logo-box">
+                <i class="fa-solid fa-shapes"></i>
+            </div>
+            <div class="brand-text">
+                <strong>Creator</strong>
+                <span>Platform</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="/creator/dashboard" class="menu-item">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/creator/campaign" class="menu-item active">
+                <i class="fa-solid fa-bullhorn"></i>
+                <span>Campaign</span>
+            </a>
+            <a href="/creator/konten" class="menu-item">
+                <i class="fa-solid fa-file-lines"></i>
+                <span>Konten Saya</span>
+            </a>
+            <a href="/creator/performa" class="menu-item">
+                <i class="fa-solid fa-chart-column"></i>
+                <span>Performa</span>
+            </a>
+        </nav>
+
+        <a href="/logout" class="logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+    </aside>
+    <main class="dashboard-main">
+
+        <header class="topbar">
+            <div></div>
+            <div class="profile">
+                <i class="fa-regular fa-user"></i>
+                <span>{{ if .userNama }}{{ .userNama }}{{ else }}yervita{{ end }}</span>
+            </div>
+        </header>
+
+        <section class="creator-campaign-content">
+
+            <div class="creator-campaign-header">
+                <h1>Campaign Tersedia</h1>
+                <p>Pilih campaign yang ingin kamu ikuti.</p>
+            </div>
+
+            <div class="campaign-filter-area">
+                <div class="campaign-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchCampaign" placeholder="Cari campaign...">
+                </div>
+
+                <select id="filterKategori">
+                    <option value="semua">Semua Kategori</option>
+                    <option value="jilid_1">UKOM Ners Jilid 1</option>
+                    <option value="jilid_2">UKOM Ners Jilid 2</option>
+                </select>
+            </div>
+
+            <div class="campaign-container-box">
+                
+                <div class="creator-campaign-list" id="campaignList">
+                    {{ if .campaigns }}
+                        {{ range .campaigns }}
+                        <div class="campaign-row-item" data-buku="{{ if eq .IDBuku 1 }}jilid_1{{ else if eq .IDBuku 2 }}jilid_2{{ else }}lainnya{{ end }}">
+                            <div class="campaign-row-info">
+                                <strong class="campaign-row-title">{{ .NamaCampaign }}</strong>
+                                <p class="campaign-row-book">
+                                    <i class="fa-solid fa-book-open"></i>
+                                    {{ if eq .IDBuku 1 }}Persiapan UKOM Profesi Ners Jilid 1{{ else if eq .IDBuku 2 }}Persiapan UKOM Profesi Ners Jilid 2{{ else }}Buku #{{ .IDBuku }}{{ end }}
+                                </p>
+                                <p class="campaign-row-periode">
+                                    <i class="fa-regular fa-calendar-days"></i> Periode: {{ .PeriodeMulai.Format "02 Jan 2006" }} - {{ .PeriodeSelesai.Format "02 Jan 2006" }}
+                                </p>
+                                {{ if gt .Reward 0.0 }}
+                                <p class="campaign-row-reward">
+                                    <i class="fa-solid fa-wallet"></i> Reward: Rp {{ printf "%.0f" .Reward }}
+                                </p>
+                                {{ end }}
+                            </div>
+
+                            <div class="campaign-row-action">
+                                <span class="badge-aktif-pill"><i class="fa-solid fa-circle" style="font-size: 7px; margin-right: 4px;"></i>Aktif</span>
+                                <a href="/creator/campaign/detail/{{ .ID }}" class="btn-detail-row">
+                                    Lihat Detail
+                                </a>
+                            </div>
+                        </div>
+                        {{ end }}
+                    {{ end }}
+                </div>
+
+                {{ if .campaigns }}
+                <div class="campaign-empty" id="campaignEmpty" style="display: none;">
+                {{ else }}
+                <div class="campaign-empty" id="campaignEmpty">
+                {{ end }}
+                    <div class="empty-icon-box">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+                    <h3>Belum Ada Campaign</h3>
+                    <p>Saat ini belum ada campaign yang tersedia.</p>
+                </div>
+
+            </div>
+
+            <div class="campaign-footer">
+                <span id="campaignCount">
+                    {{ if .campaigns }}
+                        Menampilkan 1 - {{ len .campaigns }} dari {{ len .campaigns }} campaign
+                    {{ else }}
+                        Belum ada campaign
+                    {{ end }}
+                </span>
+
+                <div class="pagination">
+                    <button type="button" disabled><i class="fa-solid fa-chevron-left"></i></button>
+                    <button type="button" class="active">1</button>
+                    <button type="button" disabled><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+const searchInput = document.getElementById("searchCampaign");
+const filterKategori = document.getElementById("filterKategori");
+const campaignCards = document.querySelectorAll(".campaign-row-item");
+const campaignEmpty = document.getElementById("campaignEmpty");
+const campaignCount = document.getElementById("campaignCount");
+
+function filterCards() {
+    const query = searchInput ? searchInput.value.toLowerCase().trim() : "";
+    const kat = filterKategori ? filterKategori.value : "semua";
+    let visibleCount = 0;
+
+    campaignCards.forEach(function(card) {
+        const titleEl = card.querySelector(".campaign-row-title");
+        const title = titleEl ? titleEl.textContent.toLowerCase() : "";
+        const buku = card.getAttribute("data-buku");
+
+        const matchesSearch = title.includes(query);
+        const matchesCategory = (kat === "semua" || buku === kat);
+
+        if (matchesSearch && matchesCategory) {
+            card.style.display = "flex";
+            visibleCount++;
+        } else {
+            card.style.display = "none";
+        }
+    });
+
+    if (campaignEmpty) {
+        campaignEmpty.style.display = visibleCount === 0 ? "flex" : "none";
+    }
+    if (campaignCount) {
+        campaignCount.textContent = visibleCount > 0 ? ("Menampilkan 1 - " + visibleCount + " dari " + visibleCount + " campaign") : "Belum ada campaign";
+    }
+}
+
+if (searchInput) searchInput.addEventListener("input", filterCards);
+if (filterKategori) filterKategori.addEventListener("change", filterCards);
+
+filterCards();
+</script>
+
+</body>
+</html>

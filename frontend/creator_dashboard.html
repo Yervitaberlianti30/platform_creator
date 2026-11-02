@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Creator - Creator Platform</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/creator_dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="logo-box">
+                <i class="fa-solid fa-shapes"></i>
+            </div>
+            <div class="brand-text">
+                <strong>Creator</strong>
+                <span>Platform</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="/creator/dashboard" class="menu-item active">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/creator/campaign" class="menu-item">
+                <i class="fa-solid fa-bullhorn"></i>
+                <span>Campaign</span>
+            </a>
+            <a href="/creator/konten" class="menu-item">
+                <i class="fa-solid fa-file-lines"></i>
+                <span>Konten Saya</span>
+            </a>
+            <a href="/creator/performa" class="menu-item">
+                <i class="fa-solid fa-chart-column"></i>
+                <span>Performa</span>
+            </a>
+        </nav>
+
+        <a href="/logout" class="logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="topbar">
+            <div></div>
+            <div class="profile">
+                <i class="fa-regular fa-user"></i>
+                <span>{{ if .userNama }}{{ .userNama }}{{ else }}yervita{{ end }}</span>
+            </div>
+        </header>
+
+        <section class="creator-dashboard-content">
+
+            <div class="creator-welcome">
+                <h1>Dashboard</h1>
+                <p>Selamat datang, <strong>{{ if .userNama }}{{ .userNama }}{{ else }}yervita{{ end }}</strong></p>
+            </div>
+
+            <div class="creator-statistics">
+
+                <div class="creator-stat-card">
+                    <div class="stat-header">
+                        <i class="fa-solid fa-bullhorn stat-icon"></i>
+                        <span>Campaign yang diikuti</span>
+                    </div>
+                    <div class="stat-number">{{ .totalAktif }}</div>
+                </div>
+
+                <div class="creator-stat-card">
+                    <div class="stat-header">
+                        <i class="fa-solid fa-file-arrow-up stat-icon"></i>
+                        <span>Konten yang dikirim</span>
+                    </div>
+                    <div class="stat-number">0</div>
+                </div>
+
+                <div class="creator-stat-card">
+                    <div class="stat-header">
+                        <i class="fa-solid fa-circle-check stat-icon"></i>
+                        <span>Konten disetujui</span>
+                    </div>
+                    <div class="stat-number">0</div>
+                </div>
+
+            </div>
+
+            <div class="creator-dashboard-grid">
+
+                <div class="creator-content-card">
+                    <div class="content-card-header">
+                        <h2>Campaign Aktif</h2>
+                        <a href="/creator/campaign" class="see-all-btn">Lihat semua</a>
+                    </div>
+
+                    {{ if .campaigns }}
+                    <div class="creator-dashboard-campaign-list">
+                        {{ range .campaigns }}
+                        <div class="dash-campaign-item">
+                            <div class="dash-campaign-info">
+                                <strong>
+                                    {{ .NamaCampaign }}
+                                    {{ if index $.joinedMap .ID }}
+                                    <span class="badge-joined" style="font-size: 11px; background: #ecfdf5; color: #059669; padding: 2px 8px; border-radius: 12px; margin-left: 6px; font-weight: 600;">
+                                        <i class="fa-solid fa-circle-check"></i> Diikuti
+                                    </span>
+                                    {{ end }}
+                                </strong>
+                                <span class="dash-campaign-book">
+                                    <i class="fa-solid fa-book-open"></i>
+                                    {{ if eq .IDBuku 1 }}UKOM Ners Jilid 1{{ else if eq .IDBuku 2 }}UKOM Ners Jilid 2{{ else }}Buku #{{ .IDBuku }}{{ end }}
+                                </span>
+                            </div>
+                            <a href="/creator/campaign/detail/{{ .ID }}" class="btn-sm-detail">
+                                Lihat <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+                        </div>
+                        {{ end }}
+                    </div>
+                    {{ else }}
+                    <div class="empty-content">
+                        <i class="fa-solid fa-bullhorn"></i>
+                        <h3>Belum ada campaign</h3>
+                        <p>Campaign aktif akan tampil di sini.</p>
+                    </div>
+                    {{ end }}
+                </div>
+
+                <div class="creator-content-card">
+                    <div class="content-card-header">
+                        <h2>Submissions Terbaru</h2>
+                        <a href="/creator/konten" class="see-all-btn">Lihat semua</a>
+                    </div>
+
+                    {{ if .submissions }}
+                    <div class="creator-dashboard-campaign-list">
+                        {{ range .submissions }}
+                        <div class="dash-campaign-item">
+                            <div class="dash-campaign-info">
+                                <strong>
+                                    <i class="fa-brands fa-{{ .Platform }}" style="margin-right: 4px;"></i>
+                                    {{ if .JudulKonten }}{{ .JudulKonten }}{{ else }}{{ .ContentURL }}{{ end }}
+                                </strong>
+                                <span class="dash-campaign-book">
+                                    <i class="fa-regular fa-calendar-days"></i>
+                                    {{ .CreatedAt.Format "02 Jan 2006" }} &bull;
+                                    <span style="text-transform: capitalize; color: #6366f1; font-weight: 600;">{{ .Status }}</span>
+                                </span>
+                            </div>
+                            <a href="{{ .ContentURL }}" target="_blank" rel="noopener" class="btn-sm-detail">
+                                Buka <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            </a>
+                        </div>
+                        {{ end }}
+                    </div>
+                    {{ else }}
+                    <div class="empty-content">
+                        <i class="fa-solid fa-file-lines"></i>
+                        <h3>Belum ada submissions</h3>
+                        <p>Konten yang kamu kirim akan tampil di sini.</p>
+                    </div>
+                    {{ end }}
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

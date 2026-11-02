@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performa - Creator Platform</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/creator_performa.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+</head>
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="logo-box">
+                <i class="fa-solid fa-shapes"></i>
+            </div>
+            <div class="brand-text">
+                <strong>Creator</strong>
+                <span>Platform</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="/creator/dashboard" class="menu-item">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="/creator/campaign" class="menu-item">
+                <i class="fa-solid fa-person-chalkboard"></i>
+                <span>Campaign</span>
+            </a>
+
+            <a href="/creator/konten" class="menu-item">
+                <i class="fa-solid fa-file-lines"></i>
+                <span>Konten Saya</span>
+            </a>
+
+            <a href="/creator/performa" class="menu-item active">
+                <i class="fa-solid fa-chart-column"></i>
+                <span>Performa</span>
+            </a>
+        </nav>
+
+        <a href="/logout" class="logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="topbar">
+            <div></div>
+            <div class="topbar-actions">
+                <div class="profile profile-dropdown">
+                    <i class="fa-regular fa-user"></i>
+                    <span>{{ if .userNama }}{{ .userNama }}{{ else }}Creator{{ end }}</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="creator-performa-content">
+
+            <div class="creator-performa-header">
+                <div>
+                    <h1>Performa Konten</h1>
+                    <p style="font-size: 13px; color: var(--text-muted, #64748b); margin-top: 4px;">
+                        Statistik views, likes, komentar, dan shares dari konten Instagram & TikTok yang telah disetujui.
+                    </p>
+                </div>
+
+                <select id="filterCampaign">
+                    <option value="semua">Semua Campaign</option>
+                    {{ range .campaigns }}
+                    <option value="{{ .NamaCampaign }}">{{ .NamaCampaign }}</option>
+                    {{ end }}
+                </select>
+            </div>
+
+            <div class="performa-stats">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <i class="fa-solid fa-eye stat-icon views"></i>
+                        <span>Total Views</span>
+                    </div>
+                    <div class="stat-number" id="statViews">{{ if .summary }}{{ .summary.Views }}{{ else }}0{{ end }}</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <i class="fa-solid fa-heart stat-icon likes"></i>
+                        <span>Total Like</span>
+                    </div>
+                    <div class="stat-number" id="statLikes">{{ if .summary }}{{ .summary.Likes }}{{ else }}0{{ end }}</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <i class="fa-solid fa-comment stat-icon comments"></i>
+                        <span>Komentar</span>
+                    </div>
+                    <div class="stat-number" id="statComments">{{ if .summary }}{{ .summary.Comments }}{{ else }}0{{ end }}</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <i class="fa-solid fa-share-nodes stat-icon shares"></i>
+                        <span>Share</span>
+                    </div>
+                    <div class="stat-number" id="statShares">{{ if .summary }}{{ .summary.Shares }}{{ else }}0{{ end }}</div>
+                </div>
+            </div>
+
+            <div class="performa-table-card">
+                <div class="performa-table-scroll">
+                    <table class="performa-table" id="performaTable">
+                        <thead>
+                            <tr>
+                                <th>Konten</th>
+                                <th>Campaign</th>
+                                <th style="text-align: center;">Views</th>
+                                <th style="text-align: center;">Like</th>
+                                <th style="text-align: center;">Komentar</th>
+                                <th style="text-align: center;">Share</th>
+                                <th style="text-align: center;">Aksi</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="performaTableBody">
+                            {{ range .performas }}
+                            <tr data-campaign="{{ .NamaCampaign }}" data-views="{{ .Views }}" data-likes="{{ .Likes }}" data-comments="{{ .Comments }}" data-shares="{{ .Shares }}">
+                                <td style="max-width: 280px; word-break: break-all; white-space: normal;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        {{ if eq .Platform "instagram" }}
+                                    <i class="fa-brands fa-instagram" style="font-size: 18px; color: #e1306c;"></i>
+                                    {{ else }}
+                                    <i class="fa-brands fa-{{ .Platform }}" style="font-size: 18px; color: #000000;"></i>
+                                    {{ end }}
+                                        <div>
+                                            <strong style="font-size: 13.5px; color: var(--text-main, #0f172a);">{{ .JudulKonten }}</strong>
+                                            <br>
+                                            <a href="{{ .ContentURL }}" target="_blank" rel="noopener" style="font-size: 11.5px; color: #6366f1; text-decoration: underline;">
+                                                Buka Link <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px;"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span style="font-weight: 600; font-size: 13px; color: #334155;">{{ .NamaCampaign }}</span>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span class="metric-badge views" style="background: #e0e7ff; color: #4338ca; padding: 4px 10px; border-radius: 20px; font-weight: 700; font-size: 13px;">
+                                        <i class="fa-solid fa-eye" style="margin-right: 4px;"></i> {{ .Views }}
+                                    </span>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span class="metric-badge likes" style="background: #ffe4e6; color: #e11d48; padding: 4px 10px; border-radius: 20px; font-weight: 700; font-size: 13px;">
+                                        <i class="fa-solid fa-heart" style="margin-right: 4px;"></i> {{ .Likes }}
+                                    </span>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span class="metric-badge comments" style="background: #fef3c7; color: #d97706; padding: 4px 10px; border-radius: 20px; font-weight: 700; font-size: 13px;">
+                                        <i class="fa-solid fa-comment" style="margin-right: 4px;"></i> {{ .Comments }}
+                                    </span>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span class="metric-badge shares" style="background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 20px; font-weight: 700; font-size: 13px;">
+                                        <i class="fa-solid fa-share-nodes" style="margin-right: 4px;"></i> {{ .Shares }}
+                                    </span>
+                                </td>
+                                <td style="text-align: center; white-space: nowrap;">
+                                    <button type="button" onclick="syncPerforma('{{ .IDSubmission }}')" title="Sinkronkan Statistik" style="background: #e0e7ff; color: #4338ca; border: none; padding: 5px 10px; border-radius: 6px; font-weight: 600; font-size: 11.5px; cursor: pointer; margin-right: 4px;">
+                                        <i class="fa-solid fa-rotate"></i> Sync
+                                    </button>
+                                    <button type="button" onclick="bukaModalEdit('{{ .IDSubmission }}', '{{ .JudulKonten }}', '{{ .Views }}', '{{ .Likes }}', '{{ .Comments }}', '{{ .Shares }}')" title="Input Statistik Riil" style="background: #4f46e5; color: white; border: none; padding: 5px 10px; border-radius: 6px; font-weight: 600; font-size: 11.5px; cursor: pointer;">
+                                        <i class="fa-solid fa-pen-to-square"></i> Input Riil
+                                    </button>
+                                </td>
+                            </tr>
+                            {{ end }}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="performa-empty" id="performaEmpty" style="display: none;">
+                    <i class="fa-regular fa-chart-bar"></i>
+                    <h3>Belum Ada Data Performa</h3>
+                    <p>
+                        Data performa akan muncul setelah kontenmu disetujui oleh Tim Creative.
+                    </p>
+                </div>
+            </div>
+
+            <div class="performa-footer">
+                <span id="performaCount">
+                    Belum ada konten
+                </span>
+
+                <div class="pagination">
+                    <button type="button" disabled>
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button type="button" class="active" disabled>1</button>
+                    <button type="button" disabled>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<div id="modalEditOverlay" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: 12px; width: 100%; max-width: 440px; padding: 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #0f172a;">Input Statistik Performa Riil</h3>
+            <button type="button" onclick="tutupModalEdit()" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #64748b;">&times;</button>
+        </div>
+        <form id="formEditPerforma" onsubmit="simpanEditPerforma(event)">
+            <input type="hidden" id="editSubmissionID">
+            <p id="editJudulKonten" style="font-size: 13px; color: #64748b; margin-bottom: 16px; font-weight: 600;"></p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
+                <div>
+                    <label style="font-size: 12px; font-weight: 600; color: #334155; display: block; margin-bottom: 4px;">Views</label>
+                    <input type="number" id="editViews" min="0" required style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                </div>
+                <div>
+                    <label style="font-size: 12px; font-weight: 600; color: #334155; display: block; margin-bottom: 4px;">Likes</label>
+                    <input type="number" id="editLikes" min="0" required style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                </div>
+                <div>
+                    <label style="font-size: 12px; font-weight: 600; color: #334155; display: block; margin-bottom: 4px;">Komentar</label>
+                    <input type="number" id="editComments" min="0" required style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                </div>
+                <div>
+                    <label style="font-size: 12px; font-weight: 600; color: #334155; display: block; margin-bottom: 4px;">Shares</label>
+                    <input type="number" id="editShares" min="0" required style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                <button type="button" onclick="tutupModalEdit()" style="padding: 8px 16px; background: #f1f5f9; color: #475569; border: none; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer;">Batal</button>
+                <button type="submit" style="padding: 8px 16px; background: #4f46e5; color: white; border: none; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer;">Simpan Stats</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+
+const performaTableBody = document.getElementById("performaTableBody");
+const performaTable = document.getElementById("performaTable");
+const performaEmpty = document.getElementById("performaEmpty");
+const performaCount = document.getElementById("performaCount");
+const filterCampaignSelect = document.getElementById("filterCampaign");
+
+const statViews = document.getElementById("statViews");
+const statLikes = document.getElementById("statLikes");
+const statComments = document.getElementById("statComments");
+const statShares = document.getElementById("statShares");
+
+function updatePerformaState() {
+    const selectedCampaign = filterCampaignSelect ? filterCampaignSelect.value : "semua";
+    const allRows = Array.from(performaTableBody.querySelectorAll("tr:not(.performa-empty-row)"));
+    const totalCount = allRows.length;
+    let visibleCount = 0;
+
+    let calcViews = 0;
+    let calcLikes = 0;
+    let calcComments = 0;
+    let calcShares = 0;
+
+    allRows.forEach(function (row) {
+        const campaignVal = row.dataset.campaign || "";
+        const cocok = (selectedCampaign === "semua" || campaignVal === selectedCampaign);
+        row.style.display = cocok ? "" : "none";
+        if (cocok) {
+            visibleCount++;
+            calcViews += parseInt(row.dataset.views || "0", 10);
+            calcLikes += parseInt(row.dataset.likes || "0", 10);
+            calcComments += parseInt(row.dataset.comments || "0", 10);
+            calcShares += parseInt(row.dataset.shares || "0", 10);
+        }
+    });
+
+    if (statViews) statViews.textContent = calcViews.toLocaleString("id-ID");
+    if (statLikes) statLikes.textContent = calcLikes.toLocaleString("id-ID");
+    if (statComments) statComments.textContent = calcComments.toLocaleString("id-ID");
+    if (statShares) statShares.textContent = calcShares.toLocaleString("id-ID");
+
+    const existingEmpty = performaTableBody.querySelector(".performa-empty-row");
+    if (existingEmpty) {
+        existingEmpty.remove();
+    }
+
+    performaTable.style.display = "table";
+    if (performaEmpty) performaEmpty.style.display = "none";
+
+    if (visibleCount === 0) {
+        const emptyTr = document.createElement("tr");
+        emptyTr.className = "performa-empty-row";
+        emptyTr.innerHTML = `
+            <td colspan="7" style="padding: 40px 20px; text-align: center;">
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <i class="fa-regular fa-chart-bar" style="font-size: 36px; color: var(--text-muted); opacity: 0.5; margin-bottom: 12px;"></i>
+                    <h3 style="margin: 0; font-size: 15px; font-weight: 650; color: var(--text-main);">Belum Ada Data Performa</h3>
+                    <p style="margin: 6px 0 0; font-size: 12px; color: var(--text-muted);">
+                        Data performa akan muncul setelah kontenmu disetujui oleh Tim Creative.
+                    </p>
+                </div>
+            </td>
+        `;
+        performaTableBody.appendChild(emptyTr);
+        performaCount.textContent = "Belum ada konten";
+    } else {
+        performaCount.textContent = `Menampilkan 1 - ${visibleCount} dari ${totalCount} konten`;
+    }
+}
+
+if (filterCampaignSelect) {
+    filterCampaignSelect.addEventListener("change", updatePerformaState);
+}
+
+function syncPerforma(id) {
+    fetch('/creator/performa/sync/' + id, { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                alert("Statistik berhasil disinkronisasi!");
+                window.location.reload();
+            } else {
+                alert("Gagal sync: " + (data.error || "Coba lagi"));
+            }
+        });
+}
+
+function bukaModalEdit(id, judul, views, likes, comments, shares) {
+    document.getElementById("editSubmissionID").value = id;
+    document.getElementById("editJudulKonten").textContent = judul;
+    document.getElementById("editViews").value = views;
+    document.getElementById("editLikes").value = likes;
+    document.getElementById("editComments").value = comments;
+    document.getElementById("editShares").value = shares;
+    document.getElementById("modalEditOverlay").style.display = "flex";
+}
+
+function tutupModalEdit() {
+    document.getElementById("modalEditOverlay").style.display = "none";
+}
+
+function simpanEditPerforma(e) {
+    e.preventDefault();
+    const id = document.getElementById("editSubmissionID").value;
+    const body = {
+        views: parseInt(document.getElementById("editViews").value || "0", 10),
+        likes: parseInt(document.getElementById("editLikes").value || "0", 10),
+        comments: parseInt(document.getElementById("editComments").value || "0", 10),
+        shares: parseInt(document.getElementById("editShares").value || "0", 10)
+    };
+
+    fetch('/creator/performa/update/' + id, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert("Data performa riil berhasil disimpan!");
+            window.location.reload();
+        } else {
+            alert("Gagal menyimpan data: " + (data.error || "Coba lagi"));
+        }
+    });
+}
+
+updatePerformaState();
+
+</script>
+
+</body>
+
+</html>

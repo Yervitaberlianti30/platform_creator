@@ -1,0 +1,226 @@
+/* ========================================
+   TOPBAR BACK LINK
+======================================== */
+
+.topbar-back {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.topbar-back i {
+    font-size: 12px;
+}
+
+.topbar-back:hover {
+    color: var(--text-main);
+}
+
+
+/* ========================================
+   CREATOR KONTEN CONTENT
+======================================== */
+
+.creator-konten-content {
+    padding: 28px 40px;
+    color: var(--text-main);
+}
+
+
+/* ========================================
+   HEADER
+======================================== */
+
+.creator-konten-header {
+    margin-bottom: 22px;
+}
+
+.creator-konten-header h1 {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.creator-konten-header p {
+    margin: 7px 0 0;
+    max-width: 520px;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+
+/* ========================================
+   FORM CARD
+======================================== */
+
+.konten-form-card {
+    max-width: 620px;
+    padding: 28px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+}
+
+
+/* ========================================
+   FORM GROUP
+======================================== */
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group:last-of-type {
+    margin-bottom: 0;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.required-mark {
+    color: #e5484d;
+}
+
+.form-hint {
+    display: block;
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+
+/* ========================================
+   INPUTS / SELECT / TEXTAREA
+======================================== */
+
+.form-group select,
+.form-group input[type="text"],
+.form-group input[type="url"],
+.form-group textarea {
+    width: 100%;
+    padding: 0 14px;
+    color: var(--text-main);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 7px;
+    outline: none;
+    font-size: 13px;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.form-group select,
+.form-group input[type="text"],
+.form-group input[type="url"] {
+    height: 42px;
+}
+
+.form-group textarea {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.form-group select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' stroke='%23888' stroke-width='1.4' fill='none' fill-rule='evenodd'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: var(--text-muted);
+}
+
+.form-group select:focus,
+.form-group input[type="text"]:focus,
+.form-group input[type="url"]:focus,
+.form-group textarea:focus {
+    border-color: var(--accent-color);
+}
+
+
+/* ========================================
+   ACTION BUTTONS
+======================================== */
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+.btn-batal,
+.btn-kirim {
+    height: 40px;
+    padding: 0 22px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-batal {
+    color: var(--text-muted);
+    background: var(--bg-card);
+    border-color: var(--border-color);
+}
+
+.btn-batal:hover {
+    color: var(--text-main);
+    border-color: var(--text-muted);
+}
+
+.btn-kirim {
+    color: white;
+    background: var(--gradient-accent);
+}
+
+.btn-kirim:hover {
+    opacity: 0.9;
+}
+
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 750px) {
+
+    .creator-konten-content {
+        padding: 22px 18px;
+    }
+
+    .konten-form-card {
+        max-width: 100%;
+        padding: 20px;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .btn-batal,
+    .btn-kirim {
+        width: 100%;
+    }
+
+}

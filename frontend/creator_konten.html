@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Konten Saya - Creator Platform</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <link rel="stylesheet"
+          href="/static/css/creator_konten.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="logo-box">
+
+                <i class="fa-solid fa-shapes"></i>
+
+            </div>
+
+            <div class="brand-text">
+
+                <strong>Creator</strong>
+
+                <span>Platform</span>
+
+            </div>
+
+        </div>
+
+
+        <nav class="sidebar-menu">
+
+            <a href="/creator/dashboard"
+               class="menu-item">
+
+                <i class="fa-solid fa-house"></i>
+
+                <span>Dashboard</span>
+
+            </a>
+
+
+            <a href="/creator/campaign"
+               class="menu-item">
+
+                <i class="fa-solid fa-person-chalkboard"></i>
+
+                <span>Campaign</span>
+
+            </a>
+
+
+            <a href="/creator/konten"
+               class="menu-item active">
+
+                <i class="fa-solid fa-file-lines"></i>
+
+                <span>Konten Saya</span>
+
+            </a>
+
+
+            <a href="/creator/performa"
+               class="menu-item">
+
+                <i class="fa-solid fa-chart-column"></i>
+
+                <span>Performa</span>
+
+            </a>
+
+        </nav>
+
+
+        <a href="/logout"
+           class="logout">
+
+            <i class="fa-solid fa-right-from-bracket"></i>
+
+            <span>Logout</span>
+
+        </a>
+
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="topbar">
+
+            <div></div>
+
+            <div class="topbar-actions">
+
+                <div class="profile profile-dropdown">
+
+                    <i class="fa-regular fa-user"></i>
+
+                    <span>
+
+                        {{ if .userNama }}
+
+                            {{ .userNama }}
+
+                        {{ else }}
+
+                            Nama Creator
+
+                        {{ end }}
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <section class="creator-konten-content">
+
+
+            <div class="creator-konten-header">
+
+                <div>
+
+                    <h1>Konten Saya</h1>
+
+                    <p>
+                        Berikut adalah konten yang sudah kamu kirim.
+                    </p>
+
+                </div>
+
+
+                <a href="/creator/kirim/konten"
+                   class="btn-kirim-link">
+
+                    <i class="fa-solid fa-plus"></i>
+
+                    <span>Kirim Link Konten</span>
+
+                </a>
+
+            </div>
+
+
+
+            <div class="konten-tabs"
+                 id="kontenTabs">
+
+                <button type="button"
+                        class="konten-tab active"
+                        data-filter="semua">
+
+                    Semua (0)
+
+                </button>
+
+                <button type="button"
+                        class="konten-tab"
+                        data-filter="menunggu">
+
+                    Menunggu Verifikasi (0)
+
+                </button>
+
+                <button type="button"
+                        class="konten-tab"
+                        data-filter="disetujui">
+
+                    Disetujui (0)
+
+                </button>
+
+                <button type="button"
+                        class="konten-tab"
+                        data-filter="ditolak">
+
+                    Ditolak (0)
+
+                </button>
+
+            </div>
+
+
+            <div class="konten-table-card">
+
+                <div class="konten-table-scroll">
+
+                    <table class="konten-table"
+                           id="kontenTable">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Konten</th>
+                                <th>Campaign</th>
+                                <th>Tanggal Kirim</th>
+                                <th>Status</th>
+                                <th style="text-align: center;">Aksi</th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody id="kontenTableBody">
+                            {{ if .submissions }}
+                                {{ range .submissions }}
+                                <tr data-status="{{ .Status }}" data-judul="{{ if .JudulKonten }}{{ .JudulKonten }}{{ else }}{{ .ContentURL }}{{ end }}" data-platform="{{ .Platform }}" data-campaign="{{ if .NamaCampaign }}{{ .NamaCampaign }}{{ else }}Campaign #{{ .IDCampaign }}{{ end }}" data-tanggal="{{ .CreatedAt.Format `02 Jan 2006` }}" data-status-label="{{ if eq .Status `menunggu` }}Menunggu Verifikasi{{ else if eq .Status `disetujui` }}Disetujui{{ else if eq .Status `ditolak` }}Ditolak{{ else }}{{ .Status }}{{ end }}" data-link="{{ .ContentURL }}">
+                                    <td style="max-width: 280px; word-break: break-all; white-space: normal;">
+                                        <div class="konten-cell-clickable" style="display: flex; align-items: center; gap: 10px; word-break: break-all; white-space: normal;">
+                                            <div class="platform-icon {{ .Platform }}" style="flex-shrink: 0;">
+                                                <i class="fa-brands fa-{{ .Platform }}"></i>
+                                            </div>
+                                            <div>
+                                                <strong class="konten-title" style="word-break: break-all; overflow-wrap: anywhere; white-space: normal;">{{ if .JudulKonten }}{{ .JudulKonten }}{{ else }}{{ .ContentURL }}{{ end }}</strong>
+                                                <div style="display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; font-size: 11px;">
+                                                    <span style="background: #e0e7ff; color: #4338ca; padding: 2px 6px; border-radius: 4px; font-weight: 600;">
+                                                        <i class="fa-solid fa-eye"></i> {{ .Views }}
+                                                    </span>
+                                                    <span style="background: #ffe4e6; color: #e11d48; padding: 2px 6px; border-radius: 4px; font-weight: 600;">
+                                                        <i class="fa-solid fa-heart"></i> {{ .Likes }}
+                                                    </span>
+                                                    <span style="background: #fef3c7; color: #d97706; padding: 2px 6px; border-radius: 4px; font-weight: 600;">
+                                                        <i class="fa-solid fa-comment"></i> {{ .Comments }}
+                                                    </span>
+                                                    <span style="background: #dcfce7; color: #15803d; padding: 2px 6px; border-radius: 4px; font-weight: 600;">
+                                                        <i class="fa-solid fa-share-nodes"></i> {{ .Shares }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="max-width: 220px; word-break: break-word; white-space: normal;">
+                                        {{ if .NamaCampaign }}{{ .NamaCampaign }}{{ else }}Campaign #{{ .IDCampaign }}{{ end }}
+                                    </td>
+                                    <td style="white-space: nowrap;">{{ .CreatedAt.Format "02 Jan 2006" }}</td>
+                                    <td style="white-space: nowrap;">
+                                        <span class="status-badge {{ .Status }}">
+                                            {{ if eq .Status "menunggu" }}Menunggu Verifikasi{{ else if eq .Status "disetujui" }}Disetujui{{ else if eq .Status "ditolak" }}Ditolak{{ else }}{{ .Status }}{{ end }}
+                                        </span>
+                                    </td>
+                                    <td style="white-space: nowrap; text-align: center;">
+                                        <div style="display: flex; align-items: center; justify-content: center; gap: 6px;">
+                                            <button type="button" class="btn-lihat">Lihat</button>
+                                            <button type="button" class="btn-edit-stats" title="Edit / Input Stats Riil" style="background: #e0e7ff; color: #4338ca; border: none; padding: 5px 8px; border-radius: 6px; font-weight: 600; font-size: 11px; cursor: pointer;" onclick="bukaModalEditStats(event, '{{ .ID }}', '{{ if .JudulKonten }}{{ .JudulKonten }}{{ else }}{{ .ContentURL }}{{ end }}', '{{ .Views }}', '{{ .Likes }}', '{{ .Comments }}', '{{ .Shares }}')">
+                                                <i class="fa-solid fa-pen-to-square"></i> Stats
+                                            </button>
+                                            <button type="button" class="btn-hapus-konten" data-id="{{ .ID }}" title="Hapus Konten" onclick="hapusKonten(event, '{{ .ID }}')">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {{ end }}
+                            {{ end }}
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="konten-empty"
+                     id="kontenEmpty">
+
+                    <i class="fa-regular fa-folder-open"></i>
+
+                    <h3>Belum Ada Konten</h3>
+
+                    <p>
+                        Tidak ada konten pada kategori ini.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="konten-footer">
+
+                <span id="kontenCount">
+                    Belum ada konten
+                </span>
+
+                <div class="pagination">
+
+                    <button type="button" disabled>
+
+                        <i class="fa-solid fa-chevron-left"></i>
+
+                    </button>
+
+
+                    <button type="button" class="active" disabled>1</button>
+
+
+                    <button type="button" disabled>
+
+                        <i class="fa-solid fa-chevron-right"></i>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+        <div class="konten-modal-overlay"
+             id="kontenModalOverlay">
+
+            <div class="konten-modal">
+
+                <div class="konten-modal-header">
+
+                    <h3 id="modalJudul">Detail Konten</h3>
+
+                    <button type="button"
+                            class="konten-modal-close"
+                            id="modalClose">
+
+                        <i class="fa-solid fa-xmark"></i>
+
+                    </button>
+
+                </div>
+
+
+                <div class="konten-modal-body">
+
+                    <div class="modal-row">
+
+                        <span class="modal-label">Platform</span>
+
+                        <span class="modal-value"
+                              id="modalPlatform">-</span>
+
+                    </div>
+
+                    <div class="modal-row">
+
+                        <span class="modal-label">Campaign</span>
+
+                        <span class="modal-value"
+                              id="modalCampaign">-</span>
+
+                    </div>
+
+                    <div class="modal-row">
+
+                        <span class="modal-label">Tanggal Kirim</span>
+
+                        <span class="modal-value"
+                              id="modalTanggal">-</span>
+
+                    </div>
+
+                    <div class="modal-row">
+
+                        <span class="modal-label">Status</span>
+
+                        <span class="modal-value"
+                              id="modalStatus">-</span>
+
+                    </div>
+
+                    <div class="modal-alasan-box"
+                         id="modalAlasanBox">
+
+                        <span class="modal-label">Alasan Ditolak</span>
+
+                        <p id="modalAlasan">-</p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="konten-modal-footer">
+
+                    <button type="button"
+                            class="btn-batal-modal"
+                            id="modalTutup">
+
+                        Tutup
+
+                    </button>
+
+                    <a href="#"
+                       target="_blank"
+                       rel="noopener"
+                       class="btn-buka-link"
+                       id="modalBukaLink">
+
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        Buka Konten
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </main>
+
+</div>
+
+
+
+<script>
+
+const kontenTabs =
+    document.getElementById("kontenTabs");
+
+const kontenTable =
+    document.getElementById("kontenTable");
+
+const kontenTableBody =
+    document.getElementById("kontenTableBody");
+
+const kontenEmpty =
+    document.getElementById("kontenEmpty");
+
+
+function updateTableState() {
+    const activeTab = kontenTabs.querySelector(".konten-tab.active");
+    const filter = activeTab ? activeTab.dataset.filter : "semua";
+
+    const allRows = Array.from(kontenTableBody.querySelectorAll("tr:not(.konten-empty-row)"));
+    const totalCount = allRows.length;
+    let menungguCount = 0;
+    let disetujuiCount = 0;
+    let ditolakCount = 0;
+    let visibleCount = 0;
+
+    allRows.forEach(function (row) {
+        const status = row.dataset.status;
+        if (status === "menunggu") menungguCount++;
+        if (status === "disetujui") disetujuiCount++;
+        if (status === "ditolak") ditolakCount++;
+
+        const cocok = (filter === "semua" || status === filter);
+        row.style.display = cocok ? "" : "none";
+        if (cocok) visibleCount++;
+    });
+
+    const tabSemua = kontenTabs.querySelector('[data-filter="semua"]');
+    const tabMenunggu = kontenTabs.querySelector('[data-filter="menunggu"]');
+    const tabDisetujui = kontenTabs.querySelector('[data-filter="disetujui"]');
+    const tabDitolak = kontenTabs.querySelector('[data-filter="ditolak"]');
+
+    if (tabSemua) tabSemua.textContent = `Semua (${totalCount})`;
+    if (tabMenunggu) tabMenunggu.textContent = `Menunggu Verifikasi (${menungguCount})`;
+    if (tabDisetujui) tabDisetujui.textContent = `Disetujui (${disetujuiCount})`;
+    if (tabDitolak) tabDitolak.textContent = `Ditolak (${ditolakCount})`;
+
+    const existingEmpty = kontenTableBody.querySelector(".konten-empty-row");
+    if (existingEmpty) {
+        existingEmpty.remove();
+    }
+
+    kontenTable.style.display = "table";
+    if (kontenEmpty) kontenEmpty.style.display = "none";
+
+    if (visibleCount === 0) {
+        const emptyTr = document.createElement("tr");
+        emptyTr.className = "konten-empty-row";
+        emptyTr.innerHTML = `
+            <td colspan="5" style="padding: 40px 20px; text-align: center;">
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <i class="fa-regular fa-folder-open" style="font-size: 36px; color: var(--text-muted); opacity: 0.5; margin-bottom: 12px;"></i>
+                    <h3 style="margin: 0; font-size: 15px; font-weight: 650; color: var(--text-main);">Belum Ada Konten</h3>
+                    <p style="margin: 6px 0 0; font-size: 12px; color: var(--text-muted);">
+                        ${filter === "semua"
+                            ? 'Kamu belum mengirim konten apapun. Klik "Kirim Link Konten" untuk mulai.'
+                            : 'Tidak ada konten pada kategori ini.'}
+                    </p>
+                </div>
+            </td>
+        `;
+        kontenTableBody.appendChild(emptyTr);
+        document.getElementById("kontenCount").textContent = "Belum ada konten";
+    } else {
+        document.getElementById("kontenCount").textContent = `Menampilkan 1 - ${visibleCount} dari ${totalCount} konten`;
+    }
+}
+
+kontenTabs.addEventListener("click", function (e) {
+    const tab = e.target.closest(".konten-tab");
+    if (!tab) return;
+
+    kontenTabs.querySelectorAll(".konten-tab").forEach(function (t) {
+        t.classList.remove("active");
+    });
+    tab.classList.add("active");
+
+    updateTableState();
+});
+
+
+updateTableState();
+
+
+const modalOverlay =
+    document.getElementById("kontenModalOverlay");
+
+const modalJudul = document.getElementById("modalJudul");
+const modalPlatform = document.getElementById("modalPlatform");
+const modalCampaign = document.getElementById("modalCampaign");
+const modalTanggal = document.getElementById("modalTanggal");
+const modalStatus = document.getElementById("modalStatus");
+const modalAlasanBox = document.getElementById("modalAlasanBox");
+const modalAlasan = document.getElementById("modalAlasan");
+const modalBukaLink = document.getElementById("modalBukaLink");
+
+function bukaModalDariBaris(row, fokusAlasan) {
+
+    const data = row.dataset;
+
+    modalJudul.textContent = data.judul || "Detail Konten";
+    modalPlatform.textContent = data.platform || "-";
+    modalCampaign.textContent = data.campaign || "-";
+    modalTanggal.textContent = data.tanggal || "-";
+    modalStatus.textContent = data.statusLabel || "-";
+
+    if (data.link) {
+        modalBukaLink.href = data.link;
+        modalBukaLink.style.display = "flex";
+    } else {
+        modalBukaLink.style.display = "none";
+    }
+
+    if (data.alasan) {
+        modalAlasan.textContent = data.alasan;
+        modalAlasanBox.style.display = "block";
+    } else {
+        modalAlasanBox.style.display = "none";
+    }
+
+    modalOverlay.classList.add("show");
+
+    if (fokusAlasan) {
+        modalAlasanBox.scrollIntoView({ block: "nearest" });
+    }
+
+}
+
+function tutupModal() {
+    modalOverlay.classList.remove("show");
+}
+
+
+kontenTable.addEventListener("click", function (e) {
+
+    const cellVideo = e.target.closest(".konten-cell-clickable");
+
+    if (cellVideo) {
+
+        const row = cellVideo.closest("tr");
+
+        bukaModalDariBaris(row, false);
+
+        return;
+
+    }
+
+
+    const tombolAksi = e.target.closest(".btn-lihat");
+
+    if (tombolAksi) {
+
+        const row = tombolAksi.closest("tr");
+
+        const isAlasan = tombolAksi.classList.contains("alasan");
+
+        bukaModalDariBaris(row, isAlasan);
+
+    }
+
+});
+
+
+document.getElementById("modalClose")
+    .addEventListener("click", tutupModal);
+
+document.getElementById("modalTutup")
+    .addEventListener("click", tutupModal);
+
+modalOverlay.addEventListener("click", function (e) {
+    if (e.target === modalOverlay) {
+        tutupModal();
+    }
+});
+
+document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+        tutupModal();
+        tutupModalEditStats();
+    }
+});
+
+function hapusKonten(e, id) {
+    if (e) e.stopPropagation();
+    if (!confirm("Apakah Anda yakin ingin menghapus konten ini?")) {
+        return;
+    }
+    fetch('/creator/konten/delete/' + id, {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.message) {
+            const btn = e ? e.target.closest('button') : null;
+            if (btn) {
+                const tr = btn.closest('tr');
+                if (tr) tr.remove();
+            }
+            updateTableState();
+        } else {
+            alert(data.error || 'Gagal menghapus konten');
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert('Terjadi kesalahan saat menghapus konten');
+    });
+}
+
+function bukaModalEditStats(e, id, judul, views, likes, comments, shares) {
+    if (e) e.stopPropagation();
+    document.getElementById("editSubmissionID").value = id;
+    document.getElementById("editJudulKonten").textContent = judul;
+    document.getElementById("editViews").value = views || 0;
+    document.getElementById("editLikes").value = likes || 0;
+    document.getElementById("editComments").value = comments || 0;
+    document.getElementById("editShares").value = shares || 0;
+    document.getElementById("modalEditStatsOverlay").style.display = "flex";
+}
+
+function tutupModalEditStats() {
+    document.getElementById("modalEditStatsOverlay").style.display = "none";
+}
+
+function simpanEditPerforma(e) {
+    e.preventDefault();
+    const id = document.getElementById("editSubmissionID").value;
+    const body = {
+        views: parseInt(document.getElementById("editViews").value || "0", 10),
+        likes: parseInt(document.getElementById("editLikes").value || "0", 10),
+        comments: parseInt(document.getElementById("editComments").value || "0", 10),
+        shares: parseInt(document.getElementById("editShares").value || "0", 10)
+    };
+
+    fetch('/creator/performa/update/' + id, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert("Data statistik berhasil diperbarui!");
+            window.location.reload();
+        } else {
+            alert("Gagal menyimpan data: " + (data.error || "Coba lagi"));
+        }
+    });
+}
+
+</script>
+
+<div id="modalEditStatsOverlay" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: 12px; width: 100%; max-width: 440px; padding: 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #0f172a;">Input / Edit Statistik Video</h3>
+            <button type="button" onclick="tutupModalEditStats()" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #64748b;">&times;</button>
+        </div>
+        <form id="formEditPerforma" onsubmit="simpanEditPerforma(event)">
+            <input type="hidden" id="editSubmissionID">
+            <p id="editJudulKonten" style="font-size: 13px; color: #64748b; margin-bottom: 16px; font-weight: 600; word-break: break-all;"></p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
+                <div>
+                    <label style="font-size: 12px; font-weight: 600; color: #334155; display: block; margin-bottom: 4px;">Views</label>
+                    <input type="number" id="editViews" min="0" required style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; font-weight: 700;">
+                </div>
+                <div>
+                    <label style="font-size: 12px; font-weight: 600; color: #334155; display: block; margin-bottom: 4px;">Likes</label>
+                    <input type="number" id="editLikes" min="0" required style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; font-weight: 700;">
+                </div>
+                <div>
+                    <label style="font-size: 12px; font-weight: 600; color: #334155; display: block; margin-bottom: 4px;">Komentar</label>
+                    <input type="number" id="editComments" min="0" required style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; font-weight: 700;">
+                </div>
+                <div>
+                    <label style="font-size: 12px; font-weight: 600; color: #334155; display: block; margin-bottom: 4px;">Shares</label>
+                    <input type="number" id="editShares" min="0" required style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; font-weight: 700;">
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                <button type="button" onclick="tutupModalEditStats()" style="padding: 8px 16px; background: #f1f5f9; color: #475569; border: none; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer;">Batal</button>
+                <button type="submit" style="padding: 8px 16px; background: #4f46e5; color: white; border: none; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer;">Simpan Stats</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+
+</html>

@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Kirim Link Konten - Creator Platform</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <link rel="stylesheet"
+          href="/static/css/creator_kirim_konten.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="logo-box">
+                <i class="fa-solid fa-shapes"></i>
+            </div>
+
+            <div class="brand-text">
+                <strong>Creator</strong>
+                <span>Platform</span>
+            </div>
+
+        </div>
+
+
+        <nav class="sidebar-menu">
+
+            <a href="/creator/dashboard"
+               class="menu-item">
+
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+
+            </a>
+
+
+            <a href="/creator/campaign"
+               class="menu-item">
+
+                <i class="fa-solid fa-person-chalkboard"></i>
+                <span>Campaign</span>
+
+            </a>
+
+
+            <a href="/creator/konten"
+               class="menu-item active">
+
+                <i class="fa-solid fa-file-lines"></i>
+                <span>Konten Saya</span>
+
+            </a>
+
+
+            <a href="/creator/performa"
+               class="menu-item">
+
+                <i class="fa-solid fa-chart-column"></i>
+                <span>Performa</span>
+
+            </a>
+
+        </nav>
+
+
+        <a href="/logout"
+           class="logout">
+
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+
+        </a>
+
+    </aside>
+
+
+
+
+    <main class="dashboard-main">
+
+
+        <header class="topbar">
+
+
+            <a href="/creator/konten"
+               class="topbar-back"
+               id="btnKembali">
+
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Kembali</span>
+
+            </a>
+
+
+            <div class="profile">
+
+                <i class="fa-regular fa-user"></i>
+
+                <span>
+
+                    {{ if .userNama }}
+
+                        {{ .userNama }}
+
+                    {{ else }}
+
+                        Creator
+
+                    {{ end }}
+
+                </span>
+
+            </div>
+
+        </header>
+
+        <section class="creator-konten-content">
+
+
+            <div class="creator-konten-header">
+
+                <h1>Kirim Link Konten</h1>
+
+                <p>
+                    Masukkan link konten yang sudah kamu
+                    publikasikan sesuai dengan ketentuan campaign.
+                </p>
+
+            </div>
+
+
+            <div class="konten-form-card">
+
+                <form id="formKirimKonten" action="/creator/kirim/konten" method="POST">
+
+
+                    <div class="form-group">
+
+                        <label for="pilihCampaign">
+                            Pilih Campaign
+                        </label>
+
+                        <select id="pilihCampaign"
+                                name="campaign"
+                                required>
+
+                            <option value=""
+                                    disabled
+                                    selected
+                                    hidden>
+
+                                Pilih campaign yang kamu ikuti
+
+                            </option>
+
+                            {{ if .campaigns }}
+                                {{ range .campaigns }}
+                                <option value="{{ .ID }}">{{ .NamaCampaign }} ({{ if eq .IDBuku 1 }}Buku Jilid 1{{ else if eq .IDBuku 2 }}Buku Jilid 2{{ else }}Buku #{{ .IDBuku }}{{ end }})</option>
+                                {{ end }}
+                            {{ else }}
+                                <option value="1">Promosi Buku UKOM Ners Jilid 1 (Buku Jilid 1)</option>
+                                <option value="2">Promosi Buku UKOM Ners Jilid 2 (Buku Jilid 2)</option>
+                            {{ end }}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="pilihPlatform">
+                            Platform
+                        </label>
+
+                        <select id="pilihPlatform"
+                                name="platform"
+                                required>
+
+                            <option value=""
+                                    disabled
+                                    selected
+                                    hidden>
+
+                                Pilih platform konten
+
+                            </option>
+
+                            <option value="instagram">
+                                Instagram
+                            </option>
+
+                            <option value="tiktok">
+                                TikTok
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                   
+            
+                    <div class="form-group">
+
+                        <label for="linkKonten">
+
+                             Link Konten
+                            <span class="required-mark">*</span>
+
+                        </label>
+
+                        <input
+                            type="url"
+                            id="linkKonten"
+                            name="link_konten"
+                            placeholder="Contoh: https://www.instagram.com/reel/xxxxx atau https://vt.tiktok.com/xxxxx"
+                            required
+                        >
+
+                        <span class="form-hint">
+                            Mendukung link Instagram (Reel/Post) dan TikTok (vt.tiktok / tiktok.com).
+                        </span>
+
+                    </div>
+
+                    <div class="form-group" id="statsContainer" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <label style="font-weight: 700; color: #1e293b; font-size: 14px; margin: 0; display: flex; align-items: center; gap: 8px;">
+                                <i class="fa-solid fa-chart-line" style="color: #4f46e5;"></i> Statistik Video (Otomatis Terbaca)
+                            </label>
+                            <button type="button" id="btnCekStats" style="background: #4f46e5; color: white; border: none; padding: 7px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background 0.2s;">
+                                <i class="fa-solid fa-rotate"></i> Cek & Baca Link
+                            </button>
+                        </div>
+
+                        <div id="statsLoading" style="display: none; font-size: 13px; color: #4338ca; background: #eef2ff; border: 1px solid #c7d2fe; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-weight: 600;">
+                            <i class="fa-solid fa-spinner fa-spin" style="margin-right: 6px;"></i> Membaca data statistik dari tautan TikTok / Instagram...
+                        </div>
+
+                        <div id="statsSuccessNotice" style="display: none; padding: 10px 14px; border-radius: 8px; font-size: 12.5px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; margin-bottom: 12px; line-height: 1.5;"></div>
+
+                        <div id="statsErrorNotice" style="display: none; padding: 10px 14px; border-radius: 8px; font-size: 12.5px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; margin-bottom: 12px; line-height: 1.5;"></div>
+
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px;">
+                            <div>
+                                <label style="font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px; display: block;"><i class="fa-solid fa-eye" style="color: #6366f1;"></i> Views</label>
+                                <input type="number" id="inputViews" name="views" value="0" min="0" required style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 700; color: #1e293b;">
+                            </div>
+                            <div>
+                                <label style="font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px; display: block;"><i class="fa-solid fa-heart" style="color: #e11d48;"></i> Likes</label>
+                                <input type="number" id="inputLikes" name="likes" value="0" min="0" required style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 700; color: #1e293b;">
+                            </div>
+                            <div>
+                                <label style="font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px; display: block;"><i class="fa-solid fa-comment" style="color: #d97706;"></i> Komentar</label>
+                                <input type="number" id="inputComments" name="comments" value="0" min="0" required style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 700; color: #1e293b;">
+                            </div>
+                            <div>
+                                <label style="font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px; display: block;"><i class="fa-solid fa-share-nodes" style="color: #15803d;"></i> Share</label>
+                                <input type="number" id="inputShares" name="shares" value="0" min="0" required style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 700; color: #1e293b;">
+                            </div>
+                        </div>
+                        <span style="font-size: 11px; color: #64748b; margin-top: 10px; display: block; line-height: 1.4;">
+                            ✨ Masukkan / pastikan angka di atas sesuai dengan data statistik pada video asli kamu.
+                        </span>
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="catatanKonten">
+                            Catatan (Opsional)
+                        </label>
+
+                        <textarea
+                            id="catatanKonten"
+                            name="catatan"
+                            rows="4"
+                            placeholder="Tulis catatan untuk tim creative (opsional)"
+                        ></textarea>
+
+                    </div>
+
+
+                    <div class="form-actions">
+
+
+                        <button
+                            type="button"
+                            id="btnBatal"
+                            class="btn-batal">
+
+                            Batal
+
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="btn-kirim">
+
+                            Kirim
+
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+
+const formKirimKonten =
+    document.getElementById("formKirimKonten");
+
+const btnBatal =
+    document.getElementById("btnBatal");
+
+const btnKembali =
+    document.getElementById("btnKembali");
+
+const linkKonten = document.getElementById("linkKonten");
+const pilihPlatform = document.getElementById("pilihPlatform");
+const inputJudulKonten = document.getElementById("inputJudulKonten");
+const btnCekStats = document.getElementById("btnCekStats");
+const statsLoading = document.getElementById("statsLoading");
+const statsSuccessNotice = document.getElementById("statsSuccessNotice");
+const statsErrorNotice = document.getElementById("statsErrorNotice");
+const inputViews = document.getElementById("inputViews");
+const inputLikes = document.getElementById("inputLikes");
+const inputComments = document.getElementById("inputComments");
+const inputShares = document.getElementById("inputShares");
+
+const HALAMAN_KONTEN_SAYA = "/creator/konten";
+
+btnKembali.addEventListener("click", function (e) {
+    e.preventDefault();
+    window.location.href = HALAMAN_KONTEN_SAYA;
+});
+
+btnBatal.addEventListener("click", function () {
+    formKirimKonten.reset();
+    window.location.href = HALAMAN_KONTEN_SAYA;
+});
+
+function checkPlatformLink() {
+    let url = linkKonten.value.trim().toLowerCase();
+    if (url.includes("instagram.com") || url.includes("instagr.am")) {
+        pilihPlatform.value = "instagram";
+        return "instagram";
+    } else if (url.includes("tiktok.com")) {
+        pilihPlatform.value = "tiktok";
+        return "tiktok";
+    }
+    return pilihPlatform.value;
+}
+
+function bacaStatistikLink() {
+    let url = linkKonten.value.trim();
+    if (!url) return;
+
+    if (!url.startsWith("http://") && !url.startsWith("https://")) {
+        url = "https://" + url;
+        linkKonten.value = url;
+    }
+
+    const platform = checkPlatformLink();
+
+    if (statsSuccessNotice) statsSuccessNotice.style.display = "none";
+    if (statsErrorNotice) statsErrorNotice.style.display = "none";
+    if (statsLoading) statsLoading.style.display = "block";
+    if (btnCekStats) {
+        btnCekStats.disabled = true;
+        btnCekStats.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Membaca...';
+    }
+
+    fetch("/api/social/stats", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: new URLSearchParams({
+            "content_url": url,
+            "platform": platform
+        })
+    })
+    .then(res => res.json())
+    .then(res => {
+        if (statsLoading) statsLoading.style.display = "none";
+        if (btnCekStats) {
+            btnCekStats.disabled = false;
+            btnCekStats.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> Cek &amp; Baca Link';
+        }
+        if (res.success && res.data) {
+            const viewsVal = res.data.views !== undefined ? res.data.views : 0;
+            const likesVal = res.data.likes !== undefined ? res.data.likes : 0;
+            const commentsVal = res.data.comments !== undefined ? res.data.comments : 0;
+            const sharesVal = res.data.shares !== undefined ? res.data.shares : 0;
+
+            inputViews.value = viewsVal;
+            inputLikes.value = likesVal;
+            inputComments.value = commentsVal;
+            inputShares.value = sharesVal;
+
+            [inputViews, inputLikes, inputComments, inputShares].forEach(el => {
+                if (el) {
+                    el.style.transition = "all 0.3s ease";
+                    el.style.borderColor = "#10b981";
+                    el.style.boxShadow = "0 0 0 3px rgba(16, 185, 129, 0.25)";
+                    setTimeout(() => {
+                        el.style.borderColor = "";
+                        el.style.boxShadow = "";
+                    }, 1800);
+                }
+            });
+
+            if (res.data.title && inputJudulKonten) {
+                const curJudul = inputJudulKonten.value.trim().toLowerCase();
+                if (!curJudul || curJudul === "buku" || curJudul === "test" || curJudul.startsWith("konten")) {
+                    inputJudulKonten.value = res.data.title;
+                }
+            }
+
+            if (statsSuccessNotice) {
+                let namaPlatform = platform === "tiktok" ? "TikTok" : "Instagram";
+                let text = "✨ <strong>Link " + namaPlatform + " berhasil terbaca!</strong> ";
+                text += "Views: <strong>" + viewsVal.toLocaleString('id-ID') + "</strong>, ";
+                text += "Like: <strong>" + likesVal.toLocaleString('id-ID') + "</strong>, ";
+                text += "Komentar: <strong>" + commentsVal.toLocaleString('id-ID') + "</strong>, ";
+                text += "Share: <strong>" + sharesVal.toLocaleString('id-ID') + "</strong>";
+                if (res.data.author) {
+                    text += " (Akun: @" + res.data.author + ")";
+                }
+                statsSuccessNotice.innerHTML = text;
+                statsSuccessNotice.style.display = "block";
+            }
+        } else {
+            if (statsErrorNotice) {
+                statsErrorNotice.textContent = "Data tidak dapat diakses langsung dari platform. Silakan cek link atau sesuaikan angka secara manual.";
+                statsErrorNotice.style.display = "block";
+            }
+        }
+    })
+    .catch(err => {
+        if (statsLoading) statsLoading.style.display = "none";
+        if (btnCekStats) {
+            btnCekStats.disabled = false;
+            btnCekStats.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> Cek &amp; Baca Link';
+        }
+        console.error("Gagal membaca stats:", err);
+        if (statsErrorNotice) {
+            statsErrorNotice.textContent = "Terjadi kendala saat membaca link. Silakan klik tombol 'Cek & Baca Link' lagi.";
+            statsErrorNotice.style.display = "block";
+        }
+    });
+}
+
+btnCekStats.addEventListener("click", bacaStatistikLink);
+
+let debounceTimer;
+linkKonten.addEventListener("input", function() {
+    checkPlatformLink();
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(function() {
+        if (linkKonten.value.trim().length > 10) {
+            bacaStatistikLink();
+        }
+    }, 600);
+});
+
+linkKonten.addEventListener("paste", function() {
+    setTimeout(function() {
+        checkPlatformLink();
+        bacaStatistikLink();
+    }, 150);
+});
+
+linkKonten.addEventListener("change", bacaStatistikLink);
+pilihPlatform.addEventListener("change", function() {
+    checkPlatformLink();
+    if (linkKonten.value.trim()) {
+        bacaStatistikLink();
+    }
+});
+
+
+formKirimKonten.addEventListener("submit", function (e) {
+
+    e.preventDefault();
+
+    const formData = new FormData(formKirimKonten);
+
+    fetch("/creator/kirim/konten", {
+        method: "POST",
+        headers: {
+            "X-Requested-With": "XMLHttpRequest"
+        },
+        body: new URLSearchParams(formData)
+    })
+    .then(function (response) {
+        return response.json();
+    })
+    .then(function (data) {
+        if (data.success || data.message) {
+            alert(data.message || "Link konten berhasil dikirim!");
+            window.location.href = HALAMAN_KONTEN_SAYA;
+        } else {
+            alert("Gagal: " + (data.error || data.message || "Silakan coba lagi."));
+        }
+    })
+    .catch(function (err) {
+        console.error("Error submitting content:", err);
+        alert("Terjadi kesalahan koneksi atau pengiriman data. Silakan coba lagi.");
+    });
+
+});
+
+</script>
+</body>
+</html>

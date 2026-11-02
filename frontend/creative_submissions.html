@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Submissions - Tim Creative</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <link rel="stylesheet" href="/static/css/creative_submissions.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="logo-box">
+                <i class="fa-solid fa-shapes"></i>
+            </div>
+
+            <div class="brand-text">
+                <strong>Creator</strong>
+                <span>Platform</span>
+            </div>
+
+        </div>
+
+        <nav class="sidebar-menu">
+
+            <a href="/creative/dashboard"
+               class="menu-item">
+
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+
+            </a>
+
+
+            <a href="/creative/campaign"
+               class="menu-item">
+
+                <i class="fa-solid fa-video"></i>
+                <span>Campaign</span>
+
+            </a>
+
+
+            <a href="/creative/submissions"
+               class="menu-item active">
+
+                <i class="fa-solid fa-file-signature"></i>
+                <span>Submissions</span>
+
+            </a>
+
+
+            <a href="/creative/performa"
+               class="menu-item">
+
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Performa</span>
+
+            </a>
+
+
+            <a href="/creative/rekap"
+               class="menu-item">
+
+                <i class="fa-solid fa-calculator"></i>
+                <span>Rekap</span>
+
+            </a>
+
+        </nav>
+
+        <a href="/logout"
+           class="logout">
+
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+
+        </a>
+
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="topbar">
+
+            <div></div>
+
+            <div class="profile">
+
+                <i class="fa-regular fa-user"></i>
+
+                <span>
+                    {{ if .userNama }}
+                        {{ .userNama }}
+                    {{ else }}
+                        Tim Creative
+                    {{ end }}
+                </span>
+
+            </div>
+
+        </header>
+
+        <section class="submissions-content">
+
+            <div class="submissions-header">
+
+                <div class="submissions-heading">
+
+                    <h1>Submissions</h1>
+
+                    <p>
+                        Kelola dan periksa konten yang dikirim oleh creator.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="submissions-container">
+
+
+                <div class="submissions-toolbar">
+
+                    <div class="submission-tabs">
+
+                        <button
+                            type="button"
+                            class="submission-tab active"
+                            data-status="menunggu"
+                            onclick="filterSubmission('menunggu', this)"
+                        >
+                            Menunggu
+                            <span>{{ if .countMenunggu }}{{ .countMenunggu }}{{ else }}0{{ end }}</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="submission-tab"
+                            data-status="disetujui"
+                            onclick="filterSubmission('disetujui', this)"
+                        >
+                            Disetujui
+                            <span>{{ if .countDisetujui }}{{ .countDisetujui }}{{ else }}0{{ end }}</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="submission-tab"
+                            data-status="ditolak"
+                            onclick="filterSubmission('ditolak', this)"
+                        >
+                            Ditolak
+                            <span>{{ if .countDitolak }}{{ .countDitolak }}{{ else }}0{{ end }}</span>
+                        </button>
+                    </div>
+
+                    <div class="submission-filters">
+                        <select id="campaignFilter" onchange="filterByCampaign()">
+                            <option value="semua">Semua Campaign</option>
+                            {{ range .campaigns }}
+                            <option value="{{ .NamaCampaign }}">{{ .NamaCampaign }}</option>
+                            {{ end }}
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="submissions-table-wrapper">
+
+                    <div class="submissions-table">
+
+                        <div class="submissions-table-head">
+
+                            <div>Creator</div>
+                            <div>Campaign</div>
+                            <div>Konten</div>
+                            <div>Tanggal Kirim</div>
+                            <div>Status</div>
+                            <div>Aksi</div>
+
+                        </div>
+
+
+                        {{ range .submissions }}
+                        <div class="submission-row" data-status="{{ .Status }}" data-campaign="{{ if .NamaCampaign }}{{ .NamaCampaign }}{{ else }}Campaign #{{ .IDCampaign }}{{ end }}">
+                            <div>
+                                <strong>{{ if .NamaCreator }}{{ .NamaCreator }}{{ else }}Creator #{{ .IDUser }}{{ end }}</strong>
+                            </div>
+                            <div>
+                                {{ if .NamaCampaign }}{{ .NamaCampaign }}{{ else }}Campaign #{{ .IDCampaign }}{{ end }}
+                            </div>
+                            <div style="word-break: break-all; white-space: normal;">
+                                <a href="{{ .ContentURL }}" target="_blank" rel="noopener" style="color: #6366f1; text-decoration: underline; font-weight: 600; font-size: 13px;">
+                                    <i class="fa-brands fa-{{ .Platform }}" style="margin-right: 4px;"></i>
+                                    {{ if .JudulKonten }}{{ .JudulKonten }}{{ else }}Buka Link Konten{{ end }}
+                                </a>
+                                <div style="display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; font-size: 11px;">
+                                    <span style="background: #e0e7ff; color: #4338ca; padding: 2px 6px; border-radius: 4px; font-weight: 600;">
+                                        <i class="fa-solid fa-eye"></i> {{ .Views }}
+                                    </span>
+                                    <span style="background: #ffe4e6; color: #e11d48; padding: 2px 6px; border-radius: 4px; font-weight: 600;">
+                                        <i class="fa-solid fa-heart"></i> {{ .Likes }}
+                                    </span>
+                                    <span style="background: #fef3c7; color: #d97706; padding: 2px 6px; border-radius: 4px; font-weight: 600;">
+                                        <i class="fa-solid fa-comment"></i> {{ .Comments }}
+                                    </span>
+                                    <span style="background: #dcfce7; color: #15803d; padding: 2px 6px; border-radius: 4px; font-weight: 600;">
+                                        <i class="fa-solid fa-share-nodes"></i> {{ .Shares }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div>
+                                {{ .CreatedAt.Format "02 Jan 2006" }}
+                            </div>
+                            <div>
+                                <span class="status-badge {{ .Status }}">{{ if eq .Status "menunggu" }}Menunggu{{ else if eq .Status "disetujui" }}Disetujui{{ else if eq .Status "ditolak" }}Ditolak{{ else }}{{ .Status }}{{ end }}</span>
+                            </div>
+                            <div class="submission-actions" style="display: flex; gap: 6px;">
+                                <form action="/creative/submissions/status/{{ .ID }}" method="POST" style="display: inline;">
+                                    <input type="hidden" name="status" value="disetujui">
+                                    <button type="submit" class="btn-action setuju" title="Setujui" style="background: #10b981; color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px;">
+                                        <i class="fa-solid fa-check"></i>
+                                    </button>
+                                </form>
+                                <form action="/creative/submissions/status/{{ .ID }}" method="POST" style="display: inline;">
+                                    <input type="hidden" name="status" value="ditolak">
+                                    <button type="submit" class="btn-action tolak" title="Tolak" style="background: #ef4444; color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px;">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {{ end }}
+
+                        {{ if .submissions }}
+                        <div id="emptySubmission" style="padding: 24px; display: none;">
+                        {{ else }}
+                        <div id="emptySubmission" style="padding: 24px;">
+                        {{ end }}
+                            <div class="empty-box">
+                                <i class="fa-solid fa-inbox empty-icon"></i>
+                                <p>Belum ada data submissions dari creator.</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script>
+
+
+function filterSubmission(status, button) {
+
+    const tabs =
+        document.querySelectorAll(".submission-tab");
+
+    tabs.forEach(function(tab) {
+
+        tab.classList.remove("active");
+
+    });
+
+    button.classList.add("active");
+
+    applyFilters(status);
+
+}
+
+
+
+function filterByCampaign() {
+    const activeTab = document.querySelector(".submission-tab.active");
+    const activeStatus = activeTab ? activeTab.getAttribute("data-status") : "menunggu";
+    applyFilters(activeStatus);
+}
+
+function applyFilters(status) {
+    const campaignFilterEl = document.getElementById("campaignFilter");
+    const selectedCampaign = campaignFilterEl ? campaignFilterEl.value : "semua";
+
+    const rows = document.querySelectorAll(".submission-row");
+    let visibleRows = 0;
+
+    rows.forEach(function(row) {
+        const rowStatus = row.getAttribute("data-status");
+        const rowCampaign = row.getAttribute("data-campaign");
+
+        const matchStatus = (rowStatus === status);
+        const matchCampaign = (selectedCampaign === "semua" || rowCampaign === selectedCampaign || (rowCampaign && selectedCampaign && (
+            rowCampaign.toLowerCase().includes(selectedCampaign.toLowerCase()) ||
+            selectedCampaign.toLowerCase().includes(rowCampaign.toLowerCase())
+        )));
+
+        if (matchStatus && matchCampaign) {
+            row.style.display = "grid";
+            visibleRows++;
+        } else {
+            row.style.display = "none";
+        }
+    });
+
+    const emptySubmission = document.getElementById("emptySubmission");
+    if (emptySubmission) {
+        if (visibleRows === 0) {
+            emptySubmission.style.display = "block";
+        } else {
+            emptySubmission.style.display = "none";
+        }
+    }
+}
+
+
+function updateSubmissionCounts() {
+
+    const statuses = [
+        "menunggu",
+        "disetujui",
+        "ditolak"
+    ];
+
+    statuses.forEach(function(status) {
+
+        const jumlah =
+            document.querySelectorAll(
+                '.submission-row[data-status="' + status + '"]'
+            ).length;
+
+        const tab =
+            document.querySelector(
+                '.submission-tab[data-status="' + status + '"] span'
+            );
+
+        if (tab) {
+
+            tab.textContent = jumlah;
+
+        }
+
+    });
+
+}
+
+
+updateSubmissionCounts();
+
+applyFilters("menunggu");
+
+</script>
+</body>
+</html>

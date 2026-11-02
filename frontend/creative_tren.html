@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tren Media Sosial - Tim Creative</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/creative_tren.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div class="dashboard">
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="logo-box">
+                <i class="fa-solid fa-shapes"></i>
+            </div>
+            <div class="brand-text">
+                <strong>Creator</strong>
+                <span>Platform</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="/creative/dashboard" class="menu-item">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/creative/tren" class="menu-item active">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Tren Media Sosial</span>
+            </a>
+            <a href="/creative/campaign" class="menu-item">
+                <i class="fa-solid fa-video"></i>
+                <span>Campaign</span>
+            </a>
+            <a href="/creative/submissions" class="menu-item">
+                <i class="fa-solid fa-file-signature"></i>
+                <span>Submissions</span>
+            </a>
+            <a href="/creative/performa" class="menu-item">
+                <i class="fa-solid fa-chart-column"></i>
+                <span>Performa</span>
+            </a>
+            <a href="/creative/rekap" class="menu-item">
+                <i class="fa-solid fa-calculator"></i>
+                <span>Rekap</span>
+            </a>
+        </nav>
+
+        <a href="/logout" class="logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="topbar">
+            <div></div>
+            <div class="profile">
+                <i class="fa-regular fa-user"></i>
+                <span>{{ if .userNama }}{{ .userNama }}{{ else }}Tim Creative{{ end }}</span>
+            </div>
+        </header>
+
+        <section class="dashboard-content">
+
+            <div class="tren-header">
+                <h1>Tren Media Sosial</h1>
+                <p>Lihat topik dan hashtag yang sedang populer di berbagai platform.</p>
+            </div>
+
+            <div class="tren-controls">
+                <div class="platform-tabs" id="platformTabs">
+                    <button class="tab-pill active" data-platform="tiktok" onclick="filterPlatform('tiktok', this)">
+                        <i class="fa-brands fa-tiktok"></i>
+                        <span>TikTok</span>
+                    </button>
+                    <button class="tab-pill" data-platform="instagram" onclick="filterPlatform('instagram', this)">
+                        <i class="fa-brands fa-instagram"></i>
+                        <span>Instagram</span>
+                    </button>
+                </div>
+
+                <div class="time-filter">
+                    <select class="time-select" id="timeSelect" onchange="updateTimeFilter(this.value)">
+                        <option value="7">7 hari terakhir</option>
+                        <option value="1">24 jam terakhir</option>
+                        <option value="30">30 hari terakhir</option>
+                        <option value="month">Bulan ini</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down time-filter-icon"></i>
+                </div>
+            </div>
+
+            <div class="tren-cards-grid" id="trendCardsGrid">
+                <div class="empty-box" style="grid-column: 1 / -1; width: 100%;">
+                    <i class="fa-solid fa-chart-line empty-icon"></i>
+                    <p>Belum ada data topik hashtag trending.</p>
+                </div>
+            </div>
+
+            <div class="trending-section">
+                <div class="trending-card">
+                    <div class="trending-card-header">
+                        <h2>Top Konten Trending</h2>
+                        <a href="#" class="btn-see-all-pill">Lihat Semua</a>
+                    </div>
+
+                    <div id="tableContainer">
+                        <div class="empty-box">
+                            <i class="fa-solid fa-inbox empty-icon"></i>
+                            <p>Belum ada data konten trending saat ini.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+</div>
+
+<script>
+    const platformData = {
+        tiktok: {
+            cards: [],
+            table: []
+        },
+        instagram: {
+            cards: [],
+            table: []
+        }
+    };
+
+    function filterPlatform(platform, el) {
+        const tabs = document.querySelectorAll('.tab-pill');
+        tabs.forEach(t => t.classList.remove('active'));
+        if (el) el.classList.add('active');
+
+        const data = platformData[platform] || { cards: [], table: [] };
+
+        const cardsGrid = document.getElementById('trendCardsGrid');
+        if (data.cards && data.cards.length > 0) {
+            cardsGrid.innerHTML = data.cards.map(c => `
+                <div class="tren-card">
+                    <div class="tren-card-tag">${c.tag}</div>
+                    <div class="tren-card-metric">
+                        <span class="tren-card-number">${c.count}</span>
+                        <span class="tren-card-unit">postingan</span>
+                    </div>
+                    <div class="tren-card-badge up">
+                        <i class="fa-solid fa-arrow-up"></i> ${c.growth}
+                    </div>
+                </div>
+            `).join('');
+        } else {
+            cardsGrid.innerHTML = `
+                <div class="empty-box" style="grid-column: 1 / -1; width: 100%;">
+                    <i class="fa-solid fa-chart-line empty-icon"></i>
+                    <p>Belum ada data topik hashtag trending.</p>
+                </div>
+            `;
+        }
+
+        const tableContainer = document.getElementById('tableContainer');
+        if (data.table && data.table.length > 0) {
+            tableContainer.innerHTML = `
+                <div class="trending-table-wrapper">
+                    <table class="trending-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">No.</th>
+                                <th>Platform</th>
+                                <th>Topik / Hashtag</th>
+                                <th>Views</th>
+                                <th>Engagement</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.table.map(row => `
+                                <tr>
+                                    <td class="col-no">${row.no}</td>
+                                    <td>
+                                        <div class="platform-badge">
+                                            <span class="platform-icon-circle ${row.icon}">
+                                                <i class="fa-brands fa-${row.icon}"></i>
+                                            </span>
+                                            <span>${row.platform}</span>
+                                        </div>
+                                    </td>
+                                    <td class="tag-text">${row.tag}</td>
+                                    <td class="val-text">${row.views}</td>
+                                    <td class="val-text">${row.engagement}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        } else {
+            tableContainer.innerHTML = `
+                <div class="empty-box">
+                    <i class="fa-solid fa-inbox empty-icon"></i>
+                    <p>Belum ada data konten trending saat ini.</p>
+                </div>
+            `;
+        }
+    }
+
+    function updateTimeFilter(days) {
+        console.log('Filter time updated to:', days);
+    }
+</script>
+</body>
+</html>
