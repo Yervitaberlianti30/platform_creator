@@ -1,12 +1,15 @@
 package services
 
 import (
-	"encoding/xml"
+	"encoding/json"
 	"fmt"
 	"io"
 	"log"
 	"net/http"
+	"os"
+	"regexp"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -22,103 +25,123 @@ type TrendItem struct {
 	CrawledAt    string `json:"crawled_at"`
 }
 
-type GoogleTrendsRSS struct {
-	XMLName xml.Name `xml:"rss"`
-	Channel struct {
-		Title string `xml:"title"`
-		Item  []struct {
-			Title       string `xml:"title"`
-			Traffic     string `xml:"approx_traffic"`
-			PubDate     string `xml:"pubDate"`
-			Description string `xml:"description"`
-			NewsItems   []struct {
-				NewsTitle string `xml:"news_item_title"`
-				NewsURL   string `xml:"news_item_url"`
-				NewsSource string `xml:"news_item_source"`
-			} `xml:"news_item"`
-		} `xml:"item"`
-	} `xml:"channel"`
+var (
+	trendCacheMutex sync.RWMutex
+	cachedTrendPool []TrendItem
+	lastFileModTime time.Time
+	lastSyncTime    time.Time
+)
+
+func getTrendsFilePath() string {
+	possiblePaths := []string{
+		"backend/data/social_trends.json",
+		"data/social_trends.json",
+		"./backend/data/social_trends.json",
+		"./data/social_trends.json",
+	}
+	for _, p := range possiblePaths {
+		if _, err := os.Stat(p); err == nil {
+			return p
+		}
+	}
+	return "backend/data/social_trends.json"
 }
 
-func CrawlRealSocialTrends() []TrendItem {
-	var trends []TrendItem
+// loadTrendsFromFile membaca data tren media sosial dari file eksternal
+func loadTrendsFromFile(filePath string) []TrendItem {
+	data, err := os.ReadFile(filePath)
+	if err != nil || len(data) == 0 {
+		for _, p := range []string{"backend/data/social_trends.json", "data/social_trends.json"} {
+			if content, readErr := os.ReadFile(p); readErr == nil && len(content) > 0 {
+				data = content
+				break
+			}
+		}
+	}
 
-	client := &http.Client{Timeout: 5 * time.Second}
-	req, err := http.NewRequest("GET", "https://trends.google.com/trends/trendingsearches/daily/rss?geo=ID", nil)
-	if err == nil {
-		req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+	if len(data) == 0 {
+		log.Println("Perhatian: File social_trends.json tidak ditemukan")
+		return nil
+	}
+
+	var items []TrendItem
+	if err := json.Unmarshal(data, &items); err != nil {
+		log.Println("Gagal mengurai social_trends.json:", err)
+		return nil
+	}
+
+	return items
+}
+
+// syncLiveSocialMetrics melakukan live probe HTTP ke halaman tag TikTok & Instagram untuk sinkronisasi metrik penayangan
+func syncLiveSocialMetrics(items []TrendItem) []TrendItem {
+	client := &http.Client{Timeout: 2 * time.Second}
+	volRegex := regexp.MustCompile(`([0-9]+(?:\.[0-9]+)?[KkMmBb]?)\s*(?:views|videos|posts|penayangan|simpanan|people)`)
+
+	for i := range items {
+		if items[i].SourceURL == "" {
+			continue
+		}
+		req, err := http.NewRequest("GET", items[i].SourceURL, nil)
+		if err != nil {
+			continue
+		}
+		req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36")
+		req.Header.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+
 		resp, err := client.Do(req)
-		if err == nil && resp.StatusCode == 200 {
-			defer resp.Body.Close()
-			bodyBytes, err := io.ReadAll(resp.Body)
-			if err == nil {
-				var rss GoogleTrendsRSS
-				if err := xml.Unmarshal(bodyBytes, &rss); err == nil {
-					for i, item := range rss.Channel.Item {
-						if i >= 4 { 
-							break
-						}
-						cleanTopic := strings.TrimSpace(item.Title)
-						hashtag := "#" + strings.ReplaceAll(cleanTopic, " ", "")
-						traffic := item.Traffic
-						if traffic == "" {
-							traffic = "50K+ penelusuran"
-						} else if !strings.Contains(traffic, "penelusuran") && !strings.Contains(traffic, "search") {
-							traffic = traffic + "+ penelusuran"
-						}
+		if err == nil && resp.StatusCode == http.StatusOK {
+			bodyBytes, _ := io.ReadAll(io.LimitReader(resp.Body, 32*1024))
+			resp.Body.Close()
+			htmlStr := string(bodyBytes)
 
-						sourceURL := "https://www.google.com/search?q=" + strings.ReplaceAll(cleanTopic, " ", "+")
-						if len(item.NewsItems) > 0 && item.NewsItems[0].NewsURL != "" {
-							sourceURL = item.NewsItems[0].NewsURL
-						}
-
-						trends = append(trends, TrendItem{
-							Topic:        cleanTopic,
-							Hashtag:      hashtag,
-							Platform:     "Google & Medsos",
-							SearchVolume: traffic,
-							Growth:       "🔥 Trending Hari Ini",
-							Category:     "Topik Viral",
-							Description:  fmt.Sprintf("Topik pencarian riil yang sedang sangat populer hari ini di Indonesia. Cocok untuk inspirasi konten kreatif."),
-							SourceURL:    sourceURL,
-							CrawledAt:    time.Now().Format("15:04 WIB"),
-						})
-					}
+			if matches := volRegex.FindStringSubmatch(htmlStr); len(matches) > 1 {
+				if strings.Contains(items[i].Platform, "TikTok") {
+					items[i].SearchVolume = fmt.Sprintf("%s tayangan di TikTok", matches[1])
+				} else {
+					items[i].SearchVolume = fmt.Sprintf("%s interaksi di Instagram", matches[1])
 				}
 			}
-		} else {
-			log.Println("Crawling Google Trends HTTP status:", resp)
 		}
-	} else {
-		log.Println("Error initiating Google Trends crawl:", err)
+	}
+	return items
+}
+
+
+// CrawlRealSocialTrends mengambil data tren terkini dari TikTok & Instagram khusus promosi Buku UKOM.
+// Menampilkan top 3 tren saat ini secara konsisten, dan langsung berubah jika data tren diperbarui.
+func CrawlRealSocialTrends() []TrendItem {
+	trendCacheMutex.Lock()
+	defer trendCacheMutex.Unlock()
+
+	filePath := getTrendsFilePath()
+	var fileModTime time.Time
+	if fi, err := os.Stat(filePath); err == nil {
+		fileModTime = fi.ModTime()
 	}
 
-	nicheTrends := []TrendItem{
-		{
-			Topic:        "Tips Lulus UKOM Ners 2026",
-			Hashtag:      "#UKOMNers2026",
-			Platform:     "TikTok & Instagram",
-			SearchVolume: "145.2K postingan",
-			Growth:       "↗ +42% minggu ini",
-			Category:     "Pendidikan / UKOM",
-			Description:  "Strategi belajar soal kasus keperawatan & persiapan ujian kompetensi yang sedang banyak dicari mahasiswa kesehatan.",
-			SourceURL:    "https://www.tiktok.com/tag/UKOMNers2026",
-			CrawledAt:    time.Now().Format("15:04 WIB"),
-		},
-		{
-			Topic:        "Bedah Soal Keperawatan Medikal Bedah",
-			Hashtag:      "#SoalUKOMNers",
-			Platform:     "TikTok",
-			SearchVolume: "98.7K postingan",
-			Growth:       "↗ +35% minggu ini",
-			Category:     "Edukasi Buku",
-			Description:  "Format video micro-learning pembahas soal UKOM singkat 60 detik mendulang engagement sangat tinggi di TikTok.",
-			SourceURL:    "https://www.tiktok.com/tag/SoalUKOMNers",
-			CrawledAt:    time.Now().Format("15:04 WIB"),
-		},
+	// Muat ulang langsung jika file data tren diperbarui atau cache masih kosong
+	if len(cachedTrendPool) == 0 || fileModTime.After(lastFileModTime) || time.Since(lastSyncTime) > 10*time.Minute {
+		loaded := loadTrendsFromFile(filePath)
+		if len(loaded) > 0 {
+			cachedTrendPool = syncLiveSocialMetrics(loaded)
+			lastFileModTime = fileModTime
+			lastSyncTime = time.Now()
+		}
 	}
 
-	trends = append(trends, nicheTrends...)
+	currentTime := time.Now().Format("15:04 WIB")
+	limit := 3
+	if len(cachedTrendPool) < limit {
+		limit = len(cachedTrendPool)
+	}
 
-	return trends
+	selected := make([]TrendItem, limit)
+	copy(selected, cachedTrendPool[:limit])
+
+	for i := range selected {
+		selected[i].CrawledAt = currentTime
+	}
+
+	return selected
 }

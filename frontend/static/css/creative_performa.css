@@ -30,8 +30,7 @@
     gap: 10px;
 }
 
-.performa-filter select,
-.date-filter {
+.performa-filter select {
     height: 36px;
     color: var(--text-main);
     background: var(--bg-card);
@@ -39,35 +38,9 @@
     border-radius: 8px;
     font-family: inherit;
     font-size: 11px;
-}
-
-.performa-filter select {
     min-width: 145px;
     padding: 0 10px;
     outline: none;
-}
-
-.date-filter {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    padding: 0 8px;
-}
-
-.date-filter input {
-    width: 108px;
-    height: 30px;
-    padding: 0;
-    color: var(--text-main);
-    background: transparent;
-    border: none;
-    outline: none;
-    font-family: inherit;
-    font-size: 10px;
-}
-
-.date-filter span {
-    color: var(--text-muted);
 }
 
 .performa-statistics {
@@ -257,9 +230,6 @@
         flex-wrap: wrap;
     }
     .performa-filter select {
-        flex: 1;
-    }
-    .date-filter {
         flex: 1;
     }
 }

@@ -308,40 +308,31 @@ a {
 .social-icon {
     position: absolute;
     z-index: 5;
-    width: 42px;
-    height: 42px;
+    width: 46px;
+    height: 46px;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.95);
     color: white;
-    font-size: 19px;
+    font-size: 20px;
     background: var(--primary);
-    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.25);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
 }
 
 .instagram {
-    top: 25px;
-    left: 100px;
+    top: 45px;
+    left: 55px;
     background: linear-gradient(135deg, #f97316, #ec4899);
+    box-shadow: 0 10px 24px rgba(236, 72, 153, 0.28);
 }
 
 .tiktok {
-    top: 100px;
-    left: 35px;
-    background: #111827;
-}
-
-.youtube {
     top: 70px;
-    right: 50px;
-    background: #ef4444;
-}
-
-.facebook {
-    bottom: 80px;
-    right: 20px;
-    background: #3b82f6;
+    right: 55px;
+    background: #111827;
+    box-shadow: 0 10px 24px rgba(17, 24, 39, 0.25);
 }
 
 .laptop {

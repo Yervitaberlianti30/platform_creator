@@ -3,14 +3,17 @@ package routes
 import (
 	"html/template"
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 	"platform-creator/backend/controllers"
+	"platform-creator/backend/models"
 )
 
 func SetupRoutes(db *gorm.DB) *gin.Engine {
 	r := gin.Default()
+	r.MaxMultipartMemory = 100 << 20 // 100 MB untuk upload video & gambar
 	r.SetFuncMap(template.FuncMap{
 		"add": func(a, b int) int {
 			return a + b
@@ -24,10 +27,20 @@ func SetupRoutes(db *gorm.DB) *gin.Engine {
 	r.GET("/register", controllers.ShowRegister)
 	r.POST("/register", controllers.RegisterCreator(db))
 	creative := r.Group("/creative")
-	creative.Use(AuthMiddleware("creative"))
+	creative.Use(AuthMiddleware(db, "creative"))
 
 	{
 		creative.GET("/dashboard", controllers.ShowCreativeDashboard(db))
+		creative.GET("/social", controllers.ShowCreativeSocial(db))
+		creative.POST("/social", controllers.CreateCreativeSocialPost(db))
+		creative.POST("/social/:id/cancel", controllers.CancelCreativeSocialPost(db))
+		creative.POST("/social/:id/retry", controllers.RetryCreativeSocialPost(db))
+		creative.POST("/social/:id/delete", controllers.DeleteCreativeSocialPost(db))
+		creative.GET("/social/:id/delete", controllers.DeleteCreativeSocialPost(db))
+		creative.GET("/social/meta/connect", controllers.StartMetaOAuth(db))
+		creative.GET("/social/meta/callback", controllers.CompleteMetaOAuth(db))
+		creative.POST("/social/accounts/manual", controllers.ConnectMetaManual(db))
+		creative.POST("/social/accounts/:id/disconnect", controllers.DisconnectMetaAccount(db))
 		creative.GET("/tren", controllers.ShowCreativeTren(db))
 		creative.GET("/tren-media-sosial", controllers.ShowCreativeTren(db))
 
@@ -63,7 +76,7 @@ func SetupRoutes(db *gorm.DB) *gin.Engine {
 	}
 
 	creator := r.Group("/creator")
-	creator.Use(AuthMiddleware("creator"))
+	creator.Use(AuthMiddleware(db, "creator"))
 	{
 		creator.GET("/dashboard", controllers.ShowCreatorDashboard(db))
 		creator.GET("/campaign", controllers.ShowCreatorCampaign(db))
@@ -93,18 +106,42 @@ func SetupRoutes(db *gorm.DB) *gin.Engine {
 	r.POST("/api/social/stats", controllers.ParseSocialStats(db))
 	r.POST("/api/parse-stats", controllers.ParseSocialStats(db))
 
-	r.GET("/logout", controllers.Logout)
+	r.GET("/logout", controllers.Logout(db))
 	return r
 }
 
-func AuthMiddleware(requiredRole string) gin.HandlerFunc {
+func AuthMiddleware(db *gorm.DB, requiredRole string) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		role, err := c.Cookie("user_role")
-		if err != nil || role != requiredRole {
+		token, err := c.Cookie("auth_session")
+		if err != nil || token == "" {
 			c.Redirect(http.StatusSeeOther, "/login")
 			c.Abort()
 			return
 		}
+		hash := controllers.HashSessionToken(token)
+		var session models.AuthSession
+		err = db.Where("token_hash = ? AND expires_at > ?", hash, time.Now()).
+			First(&session).Error
+		if err != nil {
+			c.SetCookie("auth_session", "", -1, "/", "", c.Request.TLS != nil, true)
+			c.Redirect(http.StatusSeeOther, "/login")
+			c.Abort()
+			return
+		}
+		var user models.User
+		if err := db.Where("id_user = ?", session.UserID).First(&user).Error; err != nil {
+			c.Redirect(http.StatusSeeOther, "/login")
+			c.Abort()
+			return
+		}
+		if user.Role != requiredRole {
+			c.Redirect(http.StatusSeeOther, "/login")
+			c.Abort()
+			return
+		}
+		c.Set("authenticated_user_id", user.ID)
+		c.Set("authenticated_user_name", user.Nama)
+		c.Set("authenticated_user_role", user.Role)
 		c.Next()
 	}
 }

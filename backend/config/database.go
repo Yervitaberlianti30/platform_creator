@@ -1,10 +1,10 @@
 package config
 
 import (
-	"log"
-	"platform-creator/backend/models"
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
+	"log"
+	"platform-creator/backend/models"
 )
 
 func ConnectDatabase() *gorm.DB {
@@ -37,6 +37,15 @@ func ConnectDatabase() *gorm.DB {
 	_ = db.AutoMigrate(&models.PartisipasiCampaign{})
 	_ = db.AutoMigrate(&models.Submission{})
 	_ = db.AutoMigrate(&models.Performa{})
+	if err := db.AutoMigrate(&models.AuthSession{}); err != nil {
+		log.Fatal("Gagal menyiapkan tabel sesi login:", err)
+	}
+	if err := db.AutoMigrate(&models.MetaAccount{}); err != nil {
+		log.Fatal("Gagal menyiapkan tabel koneksi Instagram:", err)
+	}
+	if err := db.AutoMigrate(&models.SocialPost{}); err != nil {
+		log.Fatal("Gagal menyiapkan tabel jadwal media sosial:", err)
+	}
 
 	createPartisipasiSQL := `
 	CREATE TABLE IF NOT EXISTS partisipasi_campaign (
@@ -102,7 +111,6 @@ func ConnectDatabase() *gorm.DB {
 		})
 		log.Println("Seeding user creative berhasil")
 	}
-
 
 	var countCreator int64
 	db.Model(&models.User{}).Where("role = ?", "creator").Count(&countCreator)
